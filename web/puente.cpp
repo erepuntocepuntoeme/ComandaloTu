@@ -1,0 +1,79 @@
+// Puente entre el C++ y la pagina web (unico archivo con Emscripten).
+// JavaScript manda la entrada como texto, aqui se lee igual que por consola,
+// se ejecuta el algoritmo y se devuelve la lista de pasos como JSON.
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#else
+#define EMSCRIPTEN_KEEPALIVE // Compilado con g++ (pruebas): la marca no hace nada
+#endif
+
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+#include "../algoritmos/pasos.h"
+#include "../algoritmos/union_find.cpp"
+
+using namespace std;
+
+string respuestaJson; // Global: el texto debe seguir vivo cuando JavaScript lo lea
+
+string pasos_a_json(){
+    ostringstream salida;
+    salida << "[";
+    for(int i=0;i<(int)pasos.size();i++){
+        if(i > 0) salida << ",";
+        salida << "{\"tipo\":\"" << pasos[i].tipo << "\""
+               << ",\"a\":" << pasos[i].valorA
+               << ",\"b\":" << pasos[i].valorB
+               << ",\"c\":" << pasos[i].valorC << "}";
+    }
+    salida << "]";
+    return salida.str();
+}
+
+string lista_a_json(vector<int> valores){
+    ostringstream salida;
+    salida << "[";
+    for(int i=0;i<(int)valores.size();i++){
+        if(i > 0) salida << ",";
+        salida << valores[i];
+    }
+    salida << "]";
+    return salida.str();
+}
+
+string error_json(string mensaje){
+    return "{\"error\":\"" + mensaje + "\"}";
+}
+
+extern "C" {
+
+// Entrada: "N M" y luego M lineas "a b" (igual que un ejercicio de consola)
+EMSCRIPTEN_KEEPALIVE
+const char* ejecutar_union_find(const char* textoEntrada){
+    istringstream entrada(textoEntrada);
+    int cantidadUnidades, cantidadEnlaces;
+    if(!(entrada >> cantidadUnidades >> cantidadEnlaces) || cantidadUnidades < 1 || cantidadEnlaces < 0){
+        respuestaJson = error_json("Entrada incompleta");
+        return respuestaJson.c_str();
+    }
+    vector<Enlace> enlaces;
+    for(int i=0;i<cantidadEnlaces;i++){
+        Enlace enlace;
+        if(!(entrada >> enlace.unidadA >> enlace.unidadB)){
+            respuestaJson = error_json("Faltan enlaces");
+            return respuestaJson.c_str();
+        }
+        if(enlace.unidadA < 0 || enlace.unidadA >= cantidadUnidades || enlace.unidadB < 0 || enlace.unidadB >= cantidadUnidades){
+            respuestaJson = error_json("Unidad fuera de rango");
+            return respuestaJson.c_str();
+        }
+        enlaces.push_back(enlace);
+    }
+    vector<int> conectada = conectadas_al_cuartel(cantidadUnidades, enlaces);
+    respuestaJson = "{\"pasos\":" + pasos_a_json() + ",\"conectada\":" + lista_a_json(conectada) + "}";
+    return respuestaJson.c_str();
+}
+
+}

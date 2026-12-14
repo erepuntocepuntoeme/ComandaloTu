@@ -1,0 +1,15 @@
+# Binarios de pruebas (make test)
+compilado/
+*.exe
+*.o
+*.out
+
+# Editores
+.vscode/
+.idea/
+.metals/
+
+# Sistema
+.DS_Store
+
+# Ojo: docs/js/comandalotu.js SI se sube (es la web compilada para GitHub Pages)

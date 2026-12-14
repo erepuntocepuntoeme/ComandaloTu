@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Red de comunicaciones | Comándalo Tú</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600;700&family=Saira+Stencil+One&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%223%22 y=%227%22 width=%2226%22 height=%2218%22 fill=%22%2316232e%22 stroke=%22%23f2b33d%22 stroke-width=%223%22/%3E%3Cpath d=%22M3 7L29 25M3 25L29 7%22 stroke=%22%23f2b33d%22 stroke-width=%222%22/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <header class="barra">
+        <a class="barra-marca" href="index.html">Comándalo Tú</a>
+        <nav class="barra-nav" aria-label="Módulos">
+            <a href="red.html" aria-current="page">Red de comunicaciones</a>
+            <a href="convoy.html">Convoy</a>
+            <a href="territorio.html">Territorio enemigo</a>
+        </nav>
+    </header>
+
+    <p class="aviso-motor" id="aviso-motor" hidden>
+        No se encontró el C++ compilado (<code>docs/js/comandalotu.js</code>). Ejecuta <code>make web</code> en la carpeta del proyecto y recarga la página.
+    </p>
+
+    <main class="modulo">
+        <section class="panel panel-datos" aria-labelledby="titulo-datos">
+            <h2 id="titulo-datos">Enlaces de radio</h2>
+            <p class="ayuda">La unidad 0 es el Cuartel General. Escribe un enlace por línea (<b>a b</b>) o toca dos unidades en el mapa.</p>
+            <label class="campo">
+                <span>Cantidad de unidades (2 a 16)</span>
+                <input id="cantidad-unidades" type="number" min="2" max="16" value="10">
+            </label>
+            <label class="campo">
+                <span>Enlaces en orden de instalación</span>
+                <textarea id="lista-enlaces" spellcheck="false"></textarea>
+            </label>
+            <div class="botones">
+                <button class="boton boton-principal" id="boton-ejecutar" type="button">Ejecutar en C++</button>
+                <button class="boton" id="boton-ejemplo" type="button">Cargar ejemplo</button>
+                <button class="boton" id="boton-limpiar" type="button">Borrar enlaces</button>
+            </div>
+            <p class="mensaje-error" id="mensaje-error" role="alert"></p>
+        </section>
+
+        <section class="panel panel-mapa" aria-label="Mapa táctico de unidades">
+            <svg id="mapa" role="img" aria-label="Unidades y enlaces de radio sobre el mapa"></svg>
+        </section>
+
+        <section class="panel panel-arbol" aria-labelledby="titulo-arbol">
+            <h2 id="titulo-arbol">Árbol de representantes</h2>
+            <p class="ayuda">Cada flecha va de una unidad a su representante. La raíz de cada árbol representa al grupo.</p>
+            <svg id="arbol" role="img" aria-label="Bosque del Union Find"></svg>
+            <ul class="leyenda">
+                <li style="--color: var(--activo)">Paso actual</li>
+                <li style="--color: var(--conectada)">Conectada al CG</li>
+                <li style="--color: var(--aislada)">Aislada</li>
+                <li style="--color: var(--sola)">Sin grupo</li>
+            </ul>
+        </section>
+
+        <section class="panel panel-consola" id="consola" aria-label="Reproducción paso a paso">
+            <div class="consola-fila">
+                <button class="boton boton-principal" type="button" data-accion="reproducir">Reproducir</button>
+                <button class="boton" type="button" data-accion="anterior">Anterior</button>
+                <button class="boton" type="button" data-accion="siguiente">Siguiente</button>
+                <button class="boton" type="button" data-accion="reiniciar">Reiniciar</button>
+                <label class="control-velocidad">Velocidad
+                    <input type="range" min="0.25" max="4" step="0.25" value="1" data-control="velocidad">
+                    <span data-texto="velocidad">1x</span>
+                </label>
+                <span class="contador" data-texto="contador">Sin pasos</span>
+            </div>
+            <div class="progreso"><div data-barra="progreso"></div></div>
+            <div class="consola-cuerpo">
+                <p class="explicacion" id="explicacion" aria-live="polite">Carga el ejemplo o escribe tus enlaces y presiona <b>Ejecutar en C++</b>.</p>
+                <div class="tabla-desplazable">
+                    <table class="tabla-arreglos" id="tabla-arreglos"></table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/motor.js"></script>
+    <script src="js/comandalotu.js" onerror="motor_no_encontrado()"></script>
+    <script src="js/mapa.js"></script>
+    <script src="js/reproductor.js"></script>
+    <script src="js/red.js"></script>
+</body>
+</html>
