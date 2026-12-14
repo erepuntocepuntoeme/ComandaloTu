@@ -30,7 +30,7 @@ Presentación y defensa:
 Se alternan. Cada uno hace un algoritmo completo y la mitad del Convex Hull.
 1. Rodrigo: repo, estructura, base web y Union Find completo (algoritmo, interfaz y animación). HECHO
 2. Ernesto: búsqueda binaria completa (algoritmo, interfaz y animación). HECHO
-3. Rodrigo: Convex Hull: ordenar puntos y cadena inferior, con su animación (puntos por clic en el mapa).
+3. Rodrigo: Convex Hull: ordenar puntos y cadena inferior, con su animación (puntos por clic en el mapa). HECHO
 4. Ernesto: Convex Hull: cadena superior, unir y calcular área; integración y pulido final.
 
 ## Reglas de código C++
@@ -59,18 +59,20 @@ Material de referencia: https://github.com/rodo-code/Algoritmica-2-2026
 algoritmos/pasos.h            struct Paso, vector<Paso> pasos, registrar_paso(...)
 algoritmos/union_find.cpp     problema 1 (sin main)
 algoritmos/convoy.cpp         problema 2 (sin main)
+algoritmos/territorio.cpp     problema 3 (sin main): ordenar + cadena inferior; falta la superior
 web/puente.cpp                extern "C": texto de entrada -> algoritmo -> JSON
 pruebas/prueba_*.cpp          make test las compila y corre todas
 docs/index.html               portada con el mapa y las 3 operaciones
 docs/red.html                 módulo 1 (Union Find)
 docs/convoy.html              módulo 2 (búsqueda binaria)
-docs/territorio.html          módulo 3 (por ahora "en preparación")
+docs/territorio.html          módulo 3 (Convex Hull; avistamientos por clic en el mapa)
 docs/css/estilos.css          colores y componentes compartidos
 docs/js/motor.js              carga el WebAssembly; ejecutar_en_cpp(nombre, texto)
 docs/js/reproductor.js        crear_reproductor(contenedor, mostrarPaso): controles compartidos
 docs/js/mapa.js               dibujar_fondo_mapa(svg): mapa 1000x700 con cuadrícula A-J / 1-7
 docs/js/red.js                dibujo del módulo 1
 docs/js/convoy.js             dibujo del módulo 2
+docs/js/territorio.js         dibujo del módulo 3 (fases 1 y 2 de las cadenas)
 docs/js/comandalotu.js        GENERADO por make web (se sube al repo)
 apuntes/                      explicaciones para la defensa
 ```
@@ -103,6 +105,15 @@ Si la entrada es inválida, el puente devuelve `{"error":"mensaje"}`.
 Tipos del Union Find: `inicializar(n)`, `enlace(numero, a, b)`, `visitar(unidad, representante)`, `comprimir(unidad, raiz)`, `unir(raizHija, raizPadre, tamanioNuevo)`, `subir_rango(raiz, rangoNuevo)`, `ya_conectadas(a, b, raiz)`, `verificar(raizCuartel)`, `resultado(unidad, 1|0)`.
 
 Tipos del convoy: `inicializar(cantidadBases, viajesPermitidos)`, `limites(izq, der)`, `probar(izq, mid, der)`, `nuevo_viaje(numeroViaje, base, capacidad)`, `cargar(base, cargaEnCamion, numeroViaje)`, `factible(capacidad, viajesUsados, 1|0)`, `mover_der(izq, mid, der)`, `mover_izq(izq, mid, der)`, `respuesta(capacidadMinima)` (después se repite `factibilidad` con la respuesta para mostrar el reparto final).
+
+Tipos del territorio (las posiciones son índices en la lista YA ORDENADA, que el puente devuelve en `puntos`): `inicializar(cantidad)`, `ordenar(posicion, numeroAvistamiento)`, `fase(1|2)` (1 = cadena inferior, 2 = superior), `probar(actual)`, `giro(penultimo, ultimo, orientacion)`, `descartar(ultimo)`, `agregar(actual)`, `cadena_lista(fase, tamanio)`.
+
+### Dónde sigue el commit 4 (Ernesto)
+
+- `algoritmos/territorio.cpp`: completar `construir_cadena_superior()` (mismo recorrido que la inferior, de derecha a izquierda, con `fase` 2 y `cadena_lista` 2) y, en `territorio_enemigo`, unir las dos cadenas en el polígono y calcular el área como `area()` de Poligono.cpp del profe.
+- `web/puente.cpp`: `ejecutar_territorio` ya devuelve `cadenaSuperior`; agregar el polígono y el área al JSON.
+- `docs/js/territorio.js`: los pasos de fase 2 ya se dibujan. Falta dibujar el polígono relleno, el área y los textos de los pasos nuevos.
+- `pruebas/prueba_territorio.cpp`: cambiar la prueba "la cadena superior queda para el commit 4" por la cadena superior esperada del ejemplo.
 
 ## Cómo agregar un módulo (commits 2, 3 y 4)
 

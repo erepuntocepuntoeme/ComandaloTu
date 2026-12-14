@@ -456,3 +456,16 @@ a{ color: inherit; }
 .viaje-tramo-texto{ font-family: var(--cuerpo); font-weight: 700; font-size: 16px; fill: var(--noche); text-anchor: middle; }
 .linea-capacidad{ stroke: var(--activo); stroke-width: 3; stroke-dasharray: 8 6; }
 .texto-capacidad{ font-family: var(--cuerpo); font-weight: 700; font-size: 17px; fill: var(--activo); }
+
+/* ---------- Módulo 3: territorio enemigo ---------- */
+.mapa-clicable{ cursor: crosshair; }
+.avistamiento{ cursor: pointer; }
+.avistamiento-marca{ stroke-width: 3; }
+.avistamiento-nombre{ font-family: var(--cuerpo); font-weight: 700; font-size: 20px; text-anchor: middle; }
+.barrido{ stroke: var(--activo); stroke-width: 2; stroke-dasharray: 6 8; opacity: 0.7; }
+.cadena-linea{ fill: none; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+.giro-tramo{ fill: none; stroke-width: 3; stroke-dasharray: 10 7; }
+.giro-texto{ font-family: var(--cuerpo); font-weight: 700; font-size: 20px; }
+.pila li.tope{ border-left-color: var(--activo); }
+.giro-detalle{ margin: 0 0 0.4rem; font-size: 1.05rem; }
+.giro-detalle code{ font-family: var(--cuerpo); font-weight: 700; color: var(--activo); }

@@ -44,3 +44,11 @@ function dibujar_fondo_mapa(svg){
         if(fila > 0 && fila <= 7) crear_texto_svg(String(fila), { x: 6, y: fila * 100 - 8, "class": "mapa-coordenada" }, fondo);
     }
 }
+
+// Convierte un clic (pixeles de pantalla) a coordenadas del mapa (0-1000, 0-700)
+function punto_del_clic(svg, evento){
+    var punto = svg.createSVGPoint();
+    punto.x = evento.clientX;
+    punto.y = evento.clientY;
+    return punto.matrixTransform(svg.getScreenCTM().inverse());
+}

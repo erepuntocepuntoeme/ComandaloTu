@@ -39,6 +39,12 @@ int main(){
     verificar(contiene(ejecutar_convoy("2 0\n4 5"), "\"error\""), "convoy: cero viajes da error");
     verificar(contiene(ejecutar_convoy("2 1\n4 0"), "mayor que 0"), "convoy: carga 0 da error");
 
+    respuesta = ejecutar_territorio("4\n0 5\n0 0\n5 0\n5 5\n");
+    verificar(contiene(respuesta, "\"puntos\":[[0,0,1],[0,5,0],[5,0,2],[5,5,3]]"), "territorio: puntos ordenados con su numero original");
+    verificar(contiene(respuesta, "\"cadenaInferior\":[0,2,3]"), "territorio: cadena inferior en el JSON");
+    verificar(contiene(ejecutar_territorio("2\n0 0\n1 1"), "al menos 3"), "territorio: menos de 3 avistamientos da error");
+    verificar(contiene(ejecutar_territorio("3\n0 0\n1 1"), "Faltan"), "territorio: faltan avistamientos da error");
+
     if(pruebasFallidas == 0) cout << "Todas las pruebas pasaron" << endl;
     else cout << pruebasFallidas << " prueba(s) fallaron" << endl;
     return pruebasFallidas;

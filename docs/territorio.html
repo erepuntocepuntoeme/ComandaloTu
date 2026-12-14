@@ -19,12 +19,72 @@
             <a href="territorio.html" aria-current="page">Territorio enemigo</a>
         </nav>
     </header>
-    <main class="portada">
-        <div class="portada-texto">
-            <h1>Territorio enemigo</h1>
-            <p>Convex Hull. Este módulo está en preparación.</p>
-            <p><a href="red.html">Ir a la red de comunicaciones</a></p>
-        </div>
+
+    <p class="aviso-motor" id="aviso-motor" hidden>
+        No se encontró el C++ compilado (<code>docs/js/comandalotu.js</code>). Ejecuta <code>make web</code> en la carpeta del proyecto y recarga la página.
+    </p>
+
+    <main class="modulo">
+        <section class="panel panel-datos" aria-labelledby="titulo-datos">
+            <h2 id="titulo-datos">Avistamientos</h2>
+            <p class="ayuda">Toca el mapa para marcar dónde vieron al enemigo; toca un avistamiento para borrarlo. También puedes escribir uno por línea (<b>x y</b>, en km).</p>
+            <label class="campo">
+                <span>Coordenadas: x de 0 a 100, y de 0 a 70</span>
+                <textarea id="lista-avistamientos" spellcheck="false"></textarea>
+            </label>
+            <div class="botones">
+                <button class="boton boton-principal" id="boton-ejecutar" type="button">Ejecutar en C++</button>
+                <button class="boton" id="boton-ejemplo" type="button">Cargar ejemplo</button>
+                <button class="boton" id="boton-limpiar" type="button">Borrar avistamientos</button>
+            </div>
+            <p class="mensaje-error" id="mensaje-error" role="alert"></p>
+        </section>
+
+        <section class="panel panel-mapa" aria-label="Mapa táctico de avistamientos">
+            <svg id="mapa" role="img" aria-label="Avistamientos enemigos y cadena del territorio"></svg>
+        </section>
+
+        <section class="panel panel-arbol" aria-labelledby="titulo-pila">
+            <h2 id="titulo-pila">Cadena en construcción</h2>
+            <p class="ayuda">La cadena es una pila: el punto nuevo entra arriba y, si el giro no es antihorario, el de arriba sale.</p>
+            <h3 class="subtitulo" id="nombre-cadena">Cadena inferior</h3>
+            <ol class="historial pila" id="pila" reversed></ol>
+            <h3 class="subtitulo">Último giro</h3>
+            <p class="giro-detalle" id="giro-detalle">Todavía ninguno</p>
+            <ul class="leyenda">
+                <li style="--color: var(--activo)">Punto probado</li>
+                <li style="--color: var(--conectada)">En la cadena</li>
+                <li style="--color: var(--sola)">Descartado</li>
+                <li style="--color: var(--aislada)">Avistamiento</li>
+            </ul>
+        </section>
+
+        <section class="panel panel-consola" id="consola" aria-label="Reproducción paso a paso">
+            <div class="consola-fila">
+                <button class="boton boton-principal" type="button" data-accion="reproducir">Reproducir</button>
+                <button class="boton" type="button" data-accion="anterior">Anterior</button>
+                <button class="boton" type="button" data-accion="siguiente">Siguiente</button>
+                <button class="boton" type="button" data-accion="reiniciar">Reiniciar</button>
+                <label class="control-velocidad">Velocidad
+                    <input type="range" min="0.25" max="4" step="0.25" value="1" data-control="velocidad">
+                    <span data-texto="velocidad">1x</span>
+                </label>
+                <span class="contador" data-texto="contador">Sin pasos</span>
+            </div>
+            <div class="progreso"><div data-barra="progreso"></div></div>
+            <div class="consola-cuerpo">
+                <p class="explicacion" id="explicacion" aria-live="polite">Carga el ejemplo o marca avistamientos en el mapa y presiona <b>Ejecutar en C++</b>.</p>
+                <div class="tabla-desplazable">
+                    <table class="tabla-arreglos" id="tabla-arreglos"></table>
+                </div>
+            </div>
+        </section>
     </main>
+
+    <script src="js/motor.js"></script>
+    <script src="js/comandalotu.js" onerror="motor_no_encontrado()"></script>
+    <script src="js/mapa.js"></script>
+    <script src="js/reproductor.js"></script>
+    <script src="js/territorio.js"></script>
 </body>
 </html>
