@@ -19,7 +19,9 @@ var giroDetalle = document.getElementById("giro-detalle");
 
 var pasos = [];
 var puntosOrdenados = []; // [x, y, numero de avistamiento original], en el orden del C++
+var indiceMostrado = -1; // Paso que se ve ahora; al cambiar de pestana se redibuja este mismo
 var reproductor = crear_reproductor(document.getElementById("consola"), mostrar_paso);
+var pestanas = crear_pestanas(document.getElementById("pestanas"), redibujar);
 
 function a_mapa_x(km){ return km * 10; }
 function a_mapa_y(km){ return ALTO_MAPA - km * 10; } // En el mapa la y crece hacia abajo
@@ -68,6 +70,8 @@ function ejecutar(){
     if(respuesta.error){ mostrar_error("El C++ rechazó la entrada: " + respuesta.error); return; }
     pasos = respuesta.pasos;
     puntosOrdenados = respuesta.puntos;
+    bitacora.cargar(mensajes_de_mision());
+    reiniciar_dron_mision();
     reproductor.cargar(pasos.length);
     reproductor.reproducir();
 }
@@ -84,7 +88,10 @@ function escribir_avistamientos(avistamientos){
 function volver_a_edicion(){
     pasos = [];
     puntosOrdenados = [];
+    indiceMostrado = -1;
     reproductor.vaciar();
+    bitacora.vaciar();
+    reiniciar_dron_mision();
     var entrada = leer_entrada();
     mostrar_error(entrada.error || "");
     var avistamientos = entrada.error ? [] : entrada.avistamientos;
@@ -96,13 +103,14 @@ function volver_a_edicion(){
     dibujar_pila([], 0);
     giroDetalle.textContent = "Todavía ninguno";
     tablaArreglos.innerHTML = "";
+    dibujar_mision({ avistamientos: avistamientos }, -1);
     explicacion.innerHTML = avistamientos.length + " avistamientos. Toca el mapa para agregar más o presiona <b>Ejecutar en C++</b>.";
 }
 
 function agregar_con_clic(evento){
     var entrada = leer_entrada();
     if(entrada.error){ mostrar_error(entrada.error); return; }
-    var punto = punto_del_clic(mapa, evento);
+    var punto = punto_del_clic(evento.currentTarget, evento); // Mapa de la Mision o de Algoritmo, el que se toco
     var x = Math.min(ANCHO_KM, Math.max(0, Math.round(punto.x / 10)));
     var y = Math.min(ALTO_KM, Math.max(0, Math.round((ALTO_MAPA - punto.y) / 10)));
     for(var i = 0; i < entrada.avistamientos.length; i++){
@@ -225,8 +233,19 @@ function texto_del_paso(paso, estado){
     return paso.tipo;
 }
 
+// Al cambiar de pestana se dibuja el mismo paso en la otra vista (sin pasos, las dos ya estan dibujadas)
+function redibujar(){
+    reiniciar_dron_mision();
+    if(pasos.length > 0 && indiceMostrado >= 0) mostrar_paso(indiceMostrado);
+}
+
 function mostrar_paso(indice){
+    indiceMostrado = indice;
     var estado = estado_hasta(indice);
+    if(pestanas.actual() === "mision"){
+        dibujar_mision(estado, indice);
+        return;
+    }
     dibujar_mapa(estado);
     if(estado.fase === 3) dibujar_vertices(estado);
     else dibujar_pila(estado.cadenas[estado.fase] || [], estado.fase);
@@ -373,6 +392,7 @@ function dibujar_tabla(estado){
 
 mapa.classList.add("mapa-clicable");
 mapa.addEventListener("click", agregar_con_clic);
+mapaMision.addEventListener("click", agregar_con_clic);
 document.getElementById("boton-ejecutar").addEventListener("click", ejecutar);
 document.getElementById("boton-ejemplo").addEventListener("click", function(){
     campoAvistamientos.value = EJEMPLO_AVISTAMIENTOS;
@@ -385,4 +405,5 @@ document.getElementById("boton-limpiar").addEventListener("click", function(){
 campoAvistamientos.addEventListener("input", volver_a_edicion);
 
 campoAvistamientos.value = EJEMPLO_AVISTAMIENTOS;
+preparar_mision();
 volver_a_edicion();

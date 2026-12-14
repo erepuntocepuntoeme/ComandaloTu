@@ -633,6 +633,44 @@ a{ color: inherit; }
 .camion-ruta{ transition: transform 500ms ease-in-out; }
 .camion-ruta.sin-transicion{ transition: none; }
 
+/* Textos sobre el mapa de cualquier misión: un halo del color del mapa para que las líneas no los tapen */
+#mapa-mision text{ paint-order: stroke; stroke: var(--noche); stroke-width: 5px; stroke-linejoin: round; }
+
+/* ---------- Misión de la red: Operación Enlace ---------- */
+.radio-enlace{ stroke-width: 5; }
+.radio-respaldo{ stroke: var(--sola); stroke-width: 3; stroke-dasharray: 3 9; }
+.radio-mando{ stroke: var(--activo); stroke-width: 4; stroke-dasharray: 12 7; }
+.radio-directa{ stroke: var(--activo); stroke-width: 3; stroke-dasharray: 2 6; }
+.pulso-senal{ fill: var(--activo); filter: drop-shadow(0 0 6px var(--activo)); }
+.estatica{ fill: none; stroke: var(--aislada); stroke-width: 2.5; animation: estatica 0.4s steps(2) infinite; }
+@keyframes estatica{ 50%{ opacity: 0.25; } }
+
+/* ---------- Misión del territorio: Operación Niebla ---------- */
+.niebla{ fill: #ffffff; filter: url(#filtro-niebla); pointer-events: none; }
+.ruta-dron{ fill: none; stroke: var(--conectada); stroke-width: 4; stroke-dasharray: 14 8; stroke-linejoin: round; }
+.ruta-cerrada{ stroke-dasharray: none; opacity: 0.8; }
+.tachado{ stroke: var(--aislada); stroke-width: 5; stroke-linecap: round; }
+.zona-hostil{ fill: rgba(228, 96, 78, 0.14); stroke: none; }
+.alambre{ fill: none; stroke: var(--aislada); stroke-width: 3; stroke-linejoin: round; }
+.alambre-puas{ fill: none; stroke: var(--aislada); stroke-width: 12; stroke-dasharray: 2 16; }
+.dron-vuelo{ transition: transform 500ms ease-in-out; pointer-events: none; }
+.dron-vuelo.sin-transicion{ transition: none; }
+.registro-titulo{ margin: 0 0 0.4rem; color: var(--texto-suave); font-size: 0.98rem; }
+.registro-dron{
+    list-style: none; margin: 0 0 1rem; padding: 0;
+    display: flex; flex-wrap: wrap; gap: 0.35rem;
+    font-variant-numeric: tabular-nums;
+}
+.registro-dron li{
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--conectada);
+    border-radius: var(--radio);
+    color: var(--conectada);
+    font-size: 0.95rem;
+}
+.registro-dron li.tachada{ border-color: var(--aislada); color: var(--aislada); text-decoration: line-through; }
+.registro-dron li.vacio{ border-color: var(--panel-borde); color: var(--texto-suave); }
+
 @media (max-width: 1150px){
     .modulo-con-mision{ grid-template-areas: "datos" "pestanas" "mapa" "arbol" "consola"; }
     .bitacora{ min-height: 0; }
@@ -641,4 +679,6 @@ a{ color: inherit; }
 @media (prefers-reduced-motion: reduce){
     .camion-ruta{ transition: none !important; }
     .garaje-apagandose{ animation: none; }
+    .estatica{ animation: none; }
+    .dron-vuelo{ transition: none !important; }
 }

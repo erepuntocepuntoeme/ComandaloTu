@@ -35,7 +35,7 @@ Se alternan. Cada uno hace un algoritmo completo y la mitad del Convex Hull.
 5. Ernesto (acordado con Rodrigo): correcciones tras probar la web: el Convex Hull termina en el polígono y se simplifican los textos del convoy y la red. HECHO
 6. Ernesto (acordado con Rodrigo): la web ya no explica los problemas y la entrada de datos es más corta (etiqueta, placeholder y pista por campo). HECHO
 7. Ernesto: base compartida de la narrativa (pestañas Misión/Algoritmo, bitácora de radio, íconos, nombres) y misión del convoy ("Operación Suministro"). HECHO
-8. Rodrigo: revisa el commit 7 y hace las misiones de la red ("Operación Enlace") y del territorio ("Operación Niebla") con esa base. Ver "Cómo agregar la misión a un módulo".
+8. Rodrigo: revisa el commit 7 y hace las misiones de la red ("Operación Enlace") y del territorio ("Operación Niebla") con esa base. HECHO
 
 ## Reglas de código C++
 
@@ -86,6 +86,8 @@ docs/js/bitacora.js           crear_bitacora(elemento): bitácora de radio con h
 docs/js/iconos.js             dibujar_icono(...) e icono_en_svg(...): íconos SVG de las misiones (compartido)
 docs/js/nombres.js            nombre_clave(indice) y nombre_base(indice): nombres deterministas (compartido)
 docs/js/mision_convoy.js      vista Misión del módulo 2 ("Operación Suministro"); modelo para las otras misiones
+docs/js/mision_red.js         vista Misión del módulo 1 ("Operación Enlace")
+docs/js/mision_territorio.js  vista Misión del módulo 3 ("Operación Niebla")
 docs/js/comandalotu.js        GENERADO por make web (se sube al repo)
 apuntes/                      explicaciones para la defensa
 ```
@@ -172,9 +174,11 @@ Modelo completo: `docs/convoy.html` + `docs/js/mision_convoy.js` + la integraci�
 
 Operación Enlace (red): Quiénes = unidades con ícono por tipo y nombre clave; unir = ingenieros tienden la antena y un pulso de señal viaja por el enlace; representante = la unidad que coordina la frecuencia, todo el grupo toma su color de canal; buscar = el mensaje sube por la cadena de mando ("Puma 2 → Cóndor 1 → CG"); compresión = la unidad anota la frecuencia directa del jefe; redundante = "Enlace de respaldo: ya estaban en el mismo canal"; resultado = las aisladas con estática y "sin señal"; parte: "En línea: 8. Sin señal: Lince 8, Lince 9".
 
-Operación Niebla (territorio): Quiénes = puestos enemigos con tipo, explorador que lo reportó y hora; ordenar = el analista ordena los reportes de oeste a este; idea clave = un DRON recorre el borde y ANOTA EN SU REGISTRO LAS COORDENADAS de la línea de frente (la
+Operación Niebla (territorio): Quiénes = puestos enemigos con tipo (blindado, campamento, artillería, observación), el explorador que lo reportó y la hora de la bitácora; ordenar = el analista ordena los reportes de oeste a este; idea clave = un DRON recorre el borde y ANOTA EN SU REGISTRO LAS COORDENADAS de la línea de frente (la cadena es su lista de coordenadas; NO hay banderines); orientacion = el dron comprueba el giro ("a la izquierda: es frontera" / "a la derecha: queda adentro"); descartar = el dron tacha la última coordenada de su registro ("quedó tras las líneas enemigas"); colineal = "en la misma línea: el dron tacha la coordenada"; resultado = fuera del polígono se despeja la niebla y adentro queda la zona hostil; parte: "Zona hostil delimitada por 7 puestos. 4 puestos quedan dentro." Sin área.
 
-> PENDIENTE: la especificación de Operación Niebla llegó cortada en este punto. Completarla aquí con el texto original antes de hacer la misión del territorio.
+Notas de la implementación (commit 8):
+- Red: la cadena de mando de cada `buscar` se dibuja con los pasos `visitar` desde el último `enlace`/`verificar`/`resultado` (flechas ámbar). El color de canal sale de `color_unidad` de `red.js`, igual que en la vista Algoritmo. La antena junto a una unidad marca a la raíz de un grupo (coordina el canal).
+- Territorio: el registro del dron (panel lateral) es `estado.cadenas[fase]`; en la fase 3 muestra `estado.poligono`. La niebla es un `feTurbulence` en `defs`. El clic para marcar puntos funciona en los dos mapas (`agregar_con_clic` usa `evento.currentTarget`).
 
 ## Git
 

@@ -27,7 +27,7 @@
         No se encontró el C++ compilado (<code>docs/js/comandalotu.js</code>). Ejecuta <code>make web</code> en la carpeta del proyecto y recarga la página.
     </p>
 
-    <main class="modulo">
+    <main class="modulo modulo-con-mision">
         <section class="panel panel-datos" aria-labelledby="titulo-datos">
             <h2 id="titulo-datos">Datos de la red</h2>
             <label class="campo">
@@ -48,11 +48,26 @@
             <p class="mensaje-error" id="mensaje-error" role="alert"></p>
         </section>
 
-        <section class="panel panel-mapa" aria-label="Mapa táctico de unidades">
+        <div class="pestanas" id="pestanas" role="tablist" aria-label="Vista">
+            <button type="button" role="tab" id="pestana-mision" data-pestana="mision" aria-controls="vista-mision-mapa vista-mision-lateral vista-mision-texto">Misión</button>
+            <button type="button" role="tab" id="pestana-algoritmo" data-pestana="algoritmo" aria-controls="vista-algoritmo-mapa vista-algoritmo-lateral vista-algoritmo-texto">Algoritmo</button>
+        </div>
+
+        <section class="panel panel-mapa" id="vista-mision-mapa" role="tabpanel" aria-labelledby="pestana-mision">
+            <svg id="mapa-mision" role="img" aria-label="Operación Enlace: unidades con su nombre clave, radios y canales"></svg>
+        </section>
+
+        <section class="panel panel-arbol" id="vista-mision-lateral" aria-labelledby="titulo-bitacora">
+            <h2 id="titulo-bitacora">Bitácora de radio</h2>
+            <ol class="bitacora" id="bitacora"></ol>
+            <ul class="leyenda leyenda-iconos" id="leyenda-mision" aria-label="Leyenda de la misión"></ul>
+        </section>
+
+        <section class="panel panel-mapa" id="vista-algoritmo-mapa" role="tabpanel" aria-labelledby="pestana-algoritmo">
             <svg id="mapa" role="img" aria-label="Unidades y enlaces de radio sobre el mapa"></svg>
         </section>
 
-        <section class="panel panel-arbol" aria-labelledby="titulo-arbol">
+        <section class="panel panel-arbol" id="vista-algoritmo-lateral" aria-labelledby="titulo-arbol">
             <h2 id="titulo-arbol">Árbol de representantes</h2>
             <p class="ayuda">Así guarda los grupos Union Find. Cada flecha va de una unidad a su <b>representante</b>; la de arriba (la raíz) representa a todo el grupo. Dos unidades se comunican si llegan a la misma raíz. Cada grupo tiene su color.</p>
             <svg id="arbol" role="img" aria-label="Bosque del Union Find"></svg>
@@ -77,7 +92,11 @@
                 <span class="contador" data-texto="contador">Sin pasos</span>
             </div>
             <div class="progreso"><div data-barra="progreso"></div></div>
-            <div class="consola-cuerpo">
+            <div class="consola-mision" id="vista-mision-texto">
+                <p class="explicacion" id="narracion" aria-live="polite"></p>
+                <div class="parte" id="parte" hidden></div>
+            </div>
+            <div class="consola-cuerpo" id="vista-algoritmo-texto">
                 <p class="explicacion" id="explicacion" aria-live="polite">Escribe los enlaces de radio o tócalos en el mapa, o usa el ejemplo, y presiona <b>Ejecutar en C++</b>.</p>
                 <div class="tabla-desplazable">
                     <table class="tabla-arreglos" id="tabla-arreglos"></table>
@@ -90,6 +109,11 @@
     <script src="js/comandalotu.js" onerror="motor_no_encontrado()"></script>
     <script src="js/mapa.js"></script>
     <script src="js/reproductor.js"></script>
+    <script src="js/pestanas.js"></script>
+    <script src="js/bitacora.js"></script>
+    <script src="js/iconos.js"></script>
+    <script src="js/nombres.js"></script>
+    <script src="js/mision_red.js"></script>
     <script src="js/red.js"></script>
 </body>
 </html>

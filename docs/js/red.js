@@ -4,7 +4,7 @@
 var EJEMPLO_UNIDADES = 10;
 var EJEMPLO_ENLACES = "1 2\n3 4\n0 1\n2 3\n5 6\n6 7\n4 0\n7 3\n8 9";
 var MAXIMO_ENLACES = 40;
-var COLORES_GRUPO = ["#7fa7d9", "#c39be0", "#e6a06e", "#a9c96b", "#e58fb0", "#6fc6d6", "#d8c96b", "#b5a48a",
+var COLORES_GRUPO = ["#7fa7d9", "#c39be0", "#e6a06e", "#a9c96b", "#e58fb0", "#6fc6d6", "#d68fff", "#b5a48a",
                      "#8f9ff0", "#f0a3a3", "#9fdcc0", "#d3b3f0", "#c4d47f", "#82b4b4", "#e2c2a0", "#a4a4c6"];
 
 var mapa = document.getElementById("mapa");
@@ -17,7 +17,9 @@ var tablaArreglos = document.getElementById("tabla-arreglos");
 
 var pasos = [];
 var unidadSeleccionada = -1;
+var indiceMostrado = -1; // Paso que se ve ahora; al cambiar de pestana se redibuja este mismo
 var reproductor = crear_reproductor(document.getElementById("consola"), mostrar_paso);
+var pestanas = crear_pestanas(document.getElementById("pestanas"), redibujar);
 
 // ---------- Entrada y validacion ----------
 
@@ -64,6 +66,7 @@ function ejecutar(){
     var respuesta = ejecutar_en_cpp("ejecutar_union_find", texto);
     if(respuesta.error){ mostrar_error("El C++ rechazó la entrada: " + respuesta.error); return; }
     pasos = respuesta.pasos;
+    bitacora.cargar(mensajes_de_mision());
     reproductor.cargar(pasos.length);
     reproductor.reproducir();
 }
@@ -73,7 +76,9 @@ function mostrar_error(texto){ mensajeError.textContent = texto; }
 // Al editar los datos se vuelve al modo de edicion: se ven las unidades y los enlaces planeados
 function volver_a_edicion(){
     pasos = [];
+    indiceMostrado = -1;
     reproductor.vaciar();
+    bitacora.vaciar();
     var entrada = leer_entrada();
     mostrar_error(entrada.error || "");
     var cantidad = entrada.error ? Math.min(Math.max(Number(campoUnidades.value) || 2, 2), 16) : entrada.cantidad;
@@ -82,6 +87,7 @@ function volver_a_edicion(){
     dibujar_mapa(estado);
     dibujar_arbol(estado);
     dibujar_tabla(estado);
+    dibujar_mision(estado, -1);
     explicacion.innerHTML = "Toca dos unidades del mapa para instalar una radio entre ellas, o presiona <b>Ejecutar en C++</b>.";
 }
 
@@ -178,8 +184,18 @@ function texto_del_paso(paso){
 
 function capitalizar(texto){ return texto.charAt(0).toUpperCase() + texto.slice(1); }
 
+// Al cambiar de pestana se dibuja el mismo paso en la otra vista (sin pasos, las dos ya estan dibujadas)
+function redibujar(){
+    if(pasos.length > 0 && indiceMostrado >= 0) mostrar_paso(indiceMostrado);
+}
+
 function mostrar_paso(indice){
+    indiceMostrado = indice;
     var estado = estado_hasta(indice);
+    if(pestanas.actual() === "mision"){
+        dibujar_mision(estado, indice);
+        return;
+    }
     dibujar_mapa(estado);
     dibujar_arbol(estado);
     dibujar_tabla(estado);
@@ -445,4 +461,5 @@ campoEnlaces.addEventListener("input", volver_a_edicion);
 
 campoUnidades.value = EJEMPLO_UNIDADES;
 campoEnlaces.value = EJEMPLO_ENLACES;
+preparar_mision();
 volver_a_edicion();
