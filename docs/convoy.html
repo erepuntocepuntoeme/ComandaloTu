@@ -19,12 +19,70 @@
             <a href="territorio.html">Territorio enemigo</a>
         </nav>
     </header>
-    <main class="portada">
-        <div class="portada-texto">
-            <h1>Convoy de abastecimiento</h1>
-            <p>Búsqueda binaria en la respuesta. Este módulo está en preparación.</p>
-            <p><a href="red.html">Ir a la red de comunicaciones</a></p>
-        </div>
+
+    <p class="aviso-motor" id="aviso-motor" hidden>
+        No se encontró el C++ compilado (<code>docs/js/comandalotu.js</code>). Ejecuta <code>make web</code> en la carpeta del proyecto y recarga la página.
+    </p>
+
+    <main class="modulo">
+        <section class="panel panel-datos" aria-labelledby="titulo-datos">
+            <h2 id="titulo-datos">Bases a abastecer</h2>
+            <p class="ayuda">El convoy sale del depósito y abastece las bases <b>en orden</b>. La carga de una base no se divide entre dos viajes.</p>
+            <label class="campo">
+                <span>Carga de cada base, en orden (1 a 12 bases, de 1 a 99 toneladas)</span>
+                <textarea id="lista-cargas" class="campo-corto" spellcheck="false"></textarea>
+            </label>
+            <label class="campo">
+                <span>Viajes permitidos (1 a 12)</span>
+                <input id="viajes-permitidos" type="number" min="1" max="12" value="3">
+            </label>
+            <div class="botones">
+                <button class="boton boton-principal" id="boton-ejecutar" type="button">Ejecutar en C++</button>
+                <button class="boton" id="boton-ejemplo" type="button">Cargar ejemplo</button>
+                <button class="boton" id="boton-limpiar" type="button">Borrar cargas</button>
+            </div>
+            <p class="mensaje-error" id="mensaje-error" role="alert"></p>
+        </section>
+
+        <section class="panel panel-mapa" aria-label="Ruta del convoy y carga por viaje">
+            <svg id="mapa" role="img" aria-label="Ruta del convoy por las bases y carga del camión en cada viaje"></svg>
+        </section>
+
+        <section class="panel panel-arbol" aria-labelledby="titulo-busqueda">
+            <h2 id="titulo-busqueda">Búsqueda binaria</h2>
+            <p class="ayuda">Capacidades posibles del camión. Lo gris ya se descartó.</p>
+            <svg id="recta" role="img" aria-label="Rango de capacidades con izq, mid y der"></svg>
+            <dl class="variables" id="variables"></dl>
+            <h3 class="subtitulo">Capacidades probadas</h3>
+            <ol class="historial" id="historial"></ol>
+        </section>
+
+        <section class="panel panel-consola" id="consola" aria-label="Reproducción paso a paso">
+            <div class="consola-fila">
+                <button class="boton boton-principal" type="button" data-accion="reproducir">Reproducir</button>
+                <button class="boton" type="button" data-accion="anterior">Anterior</button>
+                <button class="boton" type="button" data-accion="siguiente">Siguiente</button>
+                <button class="boton" type="button" data-accion="reiniciar">Reiniciar</button>
+                <label class="control-velocidad">Velocidad
+                    <input type="range" min="0.25" max="4" step="0.25" value="1" data-control="velocidad">
+                    <span data-texto="velocidad">1x</span>
+                </label>
+                <span class="contador" data-texto="contador">Sin pasos</span>
+            </div>
+            <div class="progreso"><div data-barra="progreso"></div></div>
+            <div class="consola-cuerpo">
+                <p class="explicacion" id="explicacion" aria-live="polite">Carga el ejemplo o escribe tus cargas y presiona <b>Ejecutar en C++</b>.</p>
+                <div class="tabla-desplazable">
+                    <table class="tabla-arreglos" id="tabla-arreglos"></table>
+                </div>
+            </div>
+        </section>
     </main>
+
+    <script src="js/motor.js"></script>
+    <script src="js/comandalotu.js" onerror="motor_no_encontrado()"></script>
+    <script src="js/mapa.js"></script>
+    <script src="js/reproductor.js"></script>
+    <script src="js/convoy.js"></script>
 </body>
 </html>

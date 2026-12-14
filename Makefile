@@ -5,7 +5,7 @@
 
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra
-EMCC = emcc
+EMCC = em++
 EMFLAGS = -O2 -sSINGLE_FILE=1 -sENVIRONMENT=web -sEXPORTED_RUNTIME_METHODS=ccall
 
 PRUEBAS = $(wildcard pruebas/prueba_*.cpp)

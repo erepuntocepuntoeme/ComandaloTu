@@ -392,3 +392,67 @@ a{ color: inherit; }
 @media (prefers-reduced-motion: reduce){
     .enlace-activo{ animation: none; }
 }
+
+/* ---------- Módulo 2: convoy ---------- */
+.campo textarea.campo-corto{ min-height: 4.5rem; }
+
+.subtitulo{
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 1rem 0 0.4rem;
+}
+
+.variables{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4rem;
+    margin: 0.8rem 0 0;
+}
+
+.variables div{
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--panel-borde);
+    border-radius: var(--radio);
+    text-align: center;
+}
+
+.variables dt{ color: var(--texto-suave); font-size: 0.9rem; }
+.variables dd{ margin: 0; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.variables .variable-mid dd{ color: var(--activo); }
+
+.historial{
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.historial li{
+    display: flex;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.25rem 0.5rem;
+    border-left: 4px solid var(--sola);
+    margin-bottom: 0.25rem;
+    background: var(--noche);
+}
+
+.historial li.alcanza{ border-left-color: var(--conectada); }
+.historial li.no-alcanza{ border-left-color: var(--aislada); }
+.historial li.vacio{ border-left-color: transparent; color: var(--texto-suave); background: none; }
+
+.recta-descartada{ fill: var(--curva); }
+.recta-viva{ fill: #2a4a45; }
+.recta-eje{ stroke: var(--texto-suave); stroke-width: 2; }
+.recta-texto{ font-family: var(--cuerpo); font-size: 15px; fill: var(--texto-suave); text-anchor: middle; }
+.recta-marca{ font-family: var(--cuerpo); font-weight: 700; font-size: 16px; text-anchor: middle; }
+
+.ruta{ fill: none; stroke: #4a5f6e; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.ruta-linea{ fill: none; stroke: var(--noche); stroke-width: 2; stroke-dasharray: 10 10; }
+.base-carga{ font-family: var(--cuerpo); font-size: 17px; text-anchor: middle; fill: var(--texto-suave); }
+.viaje-fondo{ fill: var(--noche); stroke: var(--panel-borde); }
+.viaje-tramo{ stroke: var(--noche); stroke-width: 2; }
+.viaje-texto{ font-family: var(--cuerpo); font-size: 17px; fill: var(--texto); }
+.viaje-tramo-texto{ font-family: var(--cuerpo); font-weight: 700; font-size: 16px; fill: var(--noche); text-anchor: middle; }
+.linea-capacidad{ stroke: var(--activo); stroke-width: 3; stroke-dasharray: 8 6; }
+.texto-capacidad{ font-family: var(--cuerpo); font-weight: 700; font-size: 17px; fill: var(--activo); }

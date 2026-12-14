@@ -29,7 +29,7 @@ Presentación y defensa:
 
 Se alternan. Cada uno hace un algoritmo completo y la mitad del Convex Hull.
 1. Rodrigo: repo, estructura, base web y Union Find completo (algoritmo, interfaz y animación). HECHO
-2. Ernesto: búsqueda binaria completa (algoritmo, interfaz y animación).
+2. Ernesto: búsqueda binaria completa (algoritmo, interfaz y animación). HECHO
 3. Rodrigo: Convex Hull: ordenar puntos y cadena inferior, con su animación (puntos por clic en el mapa).
 4. Ernesto: Convex Hull: cadena superior, unir y calcular área; integración y pulido final.
 
@@ -58,17 +58,19 @@ Material de referencia: https://github.com/rodo-code/Algoritmica-2-2026
 ```
 algoritmos/pasos.h            struct Paso, vector<Paso> pasos, registrar_paso(...)
 algoritmos/union_find.cpp     problema 1 (sin main)
+algoritmos/convoy.cpp         problema 2 (sin main)
 web/puente.cpp                extern "C": texto de entrada -> algoritmo -> JSON
 pruebas/prueba_*.cpp          make test las compila y corre todas
 docs/index.html               portada con el mapa y las 3 operaciones
 docs/red.html                 módulo 1 (Union Find)
-docs/convoy.html              módulo 2 (por ahora "en preparación")
+docs/convoy.html              módulo 2 (búsqueda binaria)
 docs/territorio.html          módulo 3 (por ahora "en preparación")
 docs/css/estilos.css          colores y componentes compartidos
 docs/js/motor.js              carga el WebAssembly; ejecutar_en_cpp(nombre, texto)
 docs/js/reproductor.js        crear_reproductor(contenedor, mostrarPaso): controles compartidos
 docs/js/mapa.js               dibujar_fondo_mapa(svg): mapa 1000x700 con cuadrícula A-J / 1-7
 docs/js/red.js                dibujo del módulo 1
+docs/js/convoy.js             dibujo del módulo 2
 docs/js/comandalotu.js        GENERADO por make web (se sube al repo)
 apuntes/                      explicaciones para la defensa
 ```
@@ -77,7 +79,7 @@ apuntes/                      explicaciones para la defensa
 
 ```
 make test     pruebas en consola con g++ (deben decir PASA)
-make web      emcc web/puente.cpp -> docs/js/comandalotu.js (SINGLE_FILE)
+make web      em++ web/puente.cpp -> docs/js/comandalotu.js (SINGLE_FILE)
 make servir   python3 -m http.server 8000 --directory docs
 ```
 Terminado = `make test` y `make web` pasan, la animación coincide con un ejemplo resuelto a mano y el autor puede explicar el código.
@@ -99,6 +101,8 @@ Si la entrada es inválida, el puente devuelve `{"error":"mensaje"}`.
 - La función del algoritmo hace `pasos.clear()` al empezar.
 
 Tipos del Union Find: `inicializar(n)`, `enlace(numero, a, b)`, `visitar(unidad, representante)`, `comprimir(unidad, raiz)`, `unir(raizHija, raizPadre, tamanioNuevo)`, `subir_rango(raiz, rangoNuevo)`, `ya_conectadas(a, b, raiz)`, `verificar(raizCuartel)`, `resultado(unidad, 1|0)`.
+
+Tipos del convoy: `inicializar(cantidadBases, viajesPermitidos)`, `limites(izq, der)`, `probar(izq, mid, der)`, `nuevo_viaje(numeroViaje, base, capacidad)`, `cargar(base, cargaEnCamion, numeroViaje)`, `factible(capacidad, viajesUsados, 1|0)`, `mover_der(izq, mid, der)`, `mover_izq(izq, mid, der)`, `respuesta(capacidadMinima)` (después se repite `factibilidad` con la respuesta para mostrar el reparto final).
 
 ## Cómo agregar un módulo (commits 2, 3 y 4)
 

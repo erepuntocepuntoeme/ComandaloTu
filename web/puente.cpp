@@ -13,6 +13,7 @@
 #include <vector>
 #include "../algoritmos/pasos.h"
 #include "../algoritmos/union_find.cpp"
+#include "../algoritmos/convoy.cpp"
 
 using namespace std;
 
@@ -73,6 +74,34 @@ const char* ejecutar_union_find(const char* textoEntrada){
     }
     vector<int> conectada = conectadas_al_cuartel(cantidadUnidades, enlaces);
     respuestaJson = "{\"pasos\":" + pasos_a_json() + ",\"conectada\":" + lista_a_json(conectada) + "}";
+    return respuestaJson.c_str();
+}
+
+// Entrada: "N K" y luego las N cargas de las bases en orden (K = viajes permitidos)
+EMSCRIPTEN_KEEPALIVE
+const char* ejecutar_convoy(const char* textoEntrada){
+    istringstream entrada(textoEntrada);
+    int cantidadBases, viajesPermitidos;
+    if(!(entrada >> cantidadBases >> viajesPermitidos) || cantidadBases < 1 || viajesPermitidos < 1){
+        respuestaJson = error_json("Entrada incompleta");
+        return respuestaJson.c_str();
+    }
+    vector<int> cargas;
+    for(int i=0;i<cantidadBases;i++){
+        int carga;
+        if(!(entrada >> carga)){
+            respuestaJson = error_json("Faltan cargas");
+            return respuestaJson.c_str();
+        }
+        if(carga < 1){
+            respuestaJson = error_json("Cada carga debe ser mayor que 0");
+            return respuestaJson.c_str();
+        }
+        cargas.push_back(carga);
+    }
+    int capacidadMinima = capacidad_minima_convoy(cargas, viajesPermitidos);
+    respuestaJson = "{\"pasos\":" + pasos_a_json() + ",\"capacidad\":" + to_string(capacidadMinima)
+                  + ",\"viajeDeBase\":" + lista_a_json(viajeDeBase) + "}";
     return respuestaJson.c_str();
 }
 
