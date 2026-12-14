@@ -272,7 +272,11 @@ function dibujar_avistamiento(xKm, yKm, nombre, color, numeroOriginal){
         "aria-label": "Avistamiento " + nombre + " en (" + xKm + ", " + yKm + "). Enter para borrarlo",
         transform: "translate(" + a_mapa_x(xKm) + " " + a_mapa_y(yKm) + ")" }, mapa);
     crear_elemento_svg("path", { d: "M0 -14 L14 0 L0 14 L-14 0 Z", fill: "var(--panel)", stroke: color, "class": "avistamiento-marca" }, grupo);
-    crear_texto_svg(nombre, { x: 0, y: -22, fill: color, "class": "avistamiento-nombre" }, grupo);
+    // En los bordes del mapa el nombre va adentro para que no se corte
+    var atributosNombre = { x: 0, y: yKm > ALTO_KM - 6 ? 38 : -22, fill: color, "class": "avistamiento-nombre" };
+    if(xKm < 4) atributosNombre.style = "text-anchor: start";
+    if(xKm > ANCHO_KM - 4) atributosNombre.style = "text-anchor: end";
+    crear_texto_svg(nombre, atributosNombre, grupo);
     grupo.addEventListener("click", function(evento){ evento.stopPropagation(); borrar_avistamiento(numeroOriginal); });
     grupo.addEventListener("keydown", function(evento){
         if(evento.key === "Enter"){ evento.preventDefault(); borrar_avistamiento(numeroOriginal); }

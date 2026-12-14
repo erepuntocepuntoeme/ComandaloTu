@@ -187,7 +187,9 @@ function resumen_final(estado){
     var aisladas = [];
     for(var i = 0; i < estado.cantidad; i++) if(estado.resultado[i] === 0) aisladas.push(i);
     if(aisladas.length === 0) return " Toda la red quedó conectada al Cuartel General.";
-    return " Resultado: " + (estado.cantidad - aisladas.length) + " unidades conectadas; aisladas: " + aisladas.join(", ") + ".";
+    var conectadas = estado.cantidad - aisladas.length;
+    if(conectadas === 1) return " Resultado: solo el Cuartel General está conectado; aisladas: " + aisladas.join(", ") + ".";
+    return " Resultado: " + conectadas + " unidades conectadas; aisladas: " + aisladas.join(", ") + ".";
 }
 
 // ---------- Dibujo ----------
@@ -283,13 +285,23 @@ function dibujar_arbol(estado){
     var posiciones = [];
     var siguienteColumna = 0, inicioFila = 40, profundidadFila = 0, columnasUsadas = columnasPorFila;
 
+    // Abanico: un nodo con muchos hijos sin hijos propios (lo normal tras comprimir caminos).
+    // Sus hijos se acomodan en filas de hijosPorFila para que el arbol no quede diminuto.
+    var hijosPorFila = 5;
+    function es_abanico(nodo){
+        if(hijos[nodo].length <= hijosPorFila) return false;
+        for(var h = 0; h < hijos[nodo].length; h++) if(hijos[hijos[nodo][h]].length > 0) return false;
+        return true;
+    }
     function contar_hojas(nodo){
         if(hijos[nodo].length === 0) return 1;
+        if(es_abanico(nodo)) return hijosPorFila + 1;
         var total = 0;
         for(var h = 0; h < hijos[nodo].length; h++) total += contar_hojas(hijos[nodo][h]);
         return total;
     }
     function profundidad(nodo){
+        if(es_abanico(nodo)) return Math.ceil(hijos[nodo].length / hijosPorFila);
         var maxima = 0;
         for(var h = 0; h < hijos[nodo].length; h++) maxima = Math.max(maxima, 1 + profundidad(hijos[nodo][h]));
         return maxima;
@@ -297,6 +309,15 @@ function dibujar_arbol(estado){
     function ubicar(nodo, columnaInicio, nivel, filaY){
         var hojas = contar_hojas(nodo);
         posiciones[nodo] = { x: margen + (columnaInicio + hojas / 2 - 0.5) * anchoColumna, y: filaY + nivel * altoNivel };
+        if(es_abanico(nodo)){
+            for(var k = 0; k < hijos[nodo].length; k++){
+                var fila = Math.floor(k / hijosPorFila);
+                var desplazamiento = fila % 2 === 1 ? 1 : 0.5; // filas alternadas para que las flechas pasen entre nodos
+                posiciones[hijos[nodo][k]] = { x: margen + (columnaInicio + k % hijosPorFila + desplazamiento - 0.5) * anchoColumna,
+                                               y: filaY + (nivel + 1 + fila) * altoNivel };
+            }
+            return;
+        }
         var columna = columnaInicio;
         for(var h = 0; h < hijos[nodo].length; h++){
             ubicar(hijos[nodo][h], columna, nivel + 1, filaY);
