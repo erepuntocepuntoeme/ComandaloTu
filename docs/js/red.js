@@ -24,7 +24,7 @@ var reproductor = crear_reproductor(document.getElementById("consola"), mostrar_
 function leer_entrada(){
     var cantidad = Number(campoUnidades.value);
     if(!Number.isInteger(cantidad) || cantidad < 2 || cantidad > 16){
-        return { error: "La cantidad de unidades debe ser un número entero de 2 a 16 (contando el CG)." };
+        return { error: "Unidades: escribe un número de 2 a 16." };
     }
     var lineas = campoEnlaces.value.split("\n");
     var enlaces = [];
@@ -35,18 +35,18 @@ function leer_entrada(){
         var unidadA = Number(partes[0]);
         var unidadB = Number(partes[1]);
         if(partes.length !== 2 || !Number.isInteger(unidadA) || !Number.isInteger(unidadB)){
-            return { error: "Línea " + (i + 1) + ": escribe los números de dos unidades separados por un espacio, por ejemplo 0 3." };
+            return { error: "Línea " + (i + 1) + ": escribe dos números, como 0 3." };
         }
         if(unidadA < 0 || unidadA >= cantidad || unidadB < 0 || unidadB >= cantidad){
-            return { error: "Línea " + (i + 1) + ": con " + cantidad + " unidades, los números van de 0 a " + (cantidad - 1) + "." };
+            return { error: "Línea " + (i + 1) + ": las unidades van de 0 a " + (cantidad - 1) + "." };
         }
         if(unidadA === unidadB){
-            return { error: "Línea " + (i + 1) + ": un enlace une dos unidades distintas (escribiste " + unidadA + " " + unidadB + ")." };
+            return { error: "Línea " + (i + 1) + ": usa dos unidades distintas, como 0 3." };
         }
         enlaces.push([unidadA, unidadB]);
     }
     if(enlaces.length > MAXIMO_ENLACES){
-        return { error: "Usa como máximo " + MAXIMO_ENLACES + " enlaces para que la animación se pueda seguir." };
+        return { error: "Máximo " + MAXIMO_ENLACES + " enlaces." };
     }
     return { cantidad: cantidad, enlaces: enlaces };
 }
@@ -54,7 +54,7 @@ function leer_entrada(){
 function ejecutar(){
     var entrada = leer_entrada();
     if(entrada.error){ mostrar_error(entrada.error); return; }
-    if(!motorListo){ mostrar_error("El C++ todavía no se cargó. Espera un momento o ejecuta make web."); return; }
+    if(!motorListo){ mostrar_error("El C++ todavía está cargando. Espera un momento."); return; }
     mostrar_error("");
 
     // Mismo formato que un ejercicio de consola: "N M" y luego M lineas "a b"

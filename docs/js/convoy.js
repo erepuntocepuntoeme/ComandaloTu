@@ -35,19 +35,19 @@ var reproductor = crear_reproductor(document.getElementById("consola"), mostrar_
 
 function leer_entrada(){
     var partes = campoCargas.value.trim().split(/[\s,;]+/);
-    if(partes.length === 1 && partes[0] === "") return { error: "Escribe cuántas toneladas necesita cada base, por ejemplo 4 8 3." };
-    if(partes.length > MAXIMO_BASES) return { error: "Usa como máximo " + MAXIMO_BASES + " bases para que la animación se pueda seguir." };
+    if(partes.length === 1 && partes[0] === "") return { error: "Escribe las toneladas, como 4 8 3." };
+    if(partes.length > MAXIMO_BASES) return { error: "Máximo " + MAXIMO_BASES + " bases." };
     var cargas = [];
     for(var i = 0; i < partes.length; i++){
         var carga = Number(partes[i]);
         if(!Number.isInteger(carga) || carga < 1 || carga > 99){
-            return { error: "Base " + (i + 1) + ": escribe un número entero de toneladas, de 1 a 99 (escribiste \"" + partes[i] + "\")." };
+            return { error: "Base " + (i + 1) + ": escribe un número de 1 a 99 (escribiste \"" + partes[i] + "\")." };
         }
         cargas.push(carga);
     }
     var viajes = Number(campoViajes.value);
     if(!Number.isInteger(viajes) || viajes < 1 || viajes > 12){
-        return { error: "Los viajes deben ser un número entero de 1 a 12." };
+        return { error: "Viajes máximos: escribe un número de 1 a 12." };
     }
     return { cargas: cargas, viajes: viajes };
 }
@@ -55,7 +55,7 @@ function leer_entrada(){
 function ejecutar(){
     var entrada = leer_entrada();
     if(entrada.error){ mostrar_error(entrada.error); return; }
-    if(!motorListo){ mostrar_error("El C++ todavía no se cargó. Espera un momento o ejecuta make web."); return; }
+    if(!motorListo){ mostrar_error("El C++ todavía está cargando. Espera un momento."); return; }
     mostrar_error("");
 
     // Mismo formato que un ejercicio de consola: "N K" y luego las N cargas
@@ -76,7 +76,8 @@ function volver_a_edicion(){
     pasos = [];
     reproductor.vaciar();
     var entrada = leer_entrada();
-    mostrar_error(entrada.error || "");
+    var campoVacio = campoCargas.value.trim() === ""; // Vacio no es un error: se ve el ejemplo del placeholder
+    mostrar_error(campoVacio ? "" : (entrada.error || ""));
     cargasEjecutadas = entrada.error ? [] : entrada.cargas;
     var estado = estado_inicial(cargasEjecutadas.length, entrada.error ? 0 : entrada.viajes);
     dibujar_todo(estado);

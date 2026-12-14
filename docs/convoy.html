@@ -29,15 +29,16 @@
 
     <main class="modulo">
         <section class="panel panel-datos" aria-labelledby="titulo-datos">
-            <h2 id="titulo-datos">¿Qué tan grande debe ser el camión?</h2>
-            <p class="ayuda">Un camión lleva suministros a las bases <b>en orden</b> (base 1, luego la 2...). En cada viaje abastece varias bases seguidas y vuelve. La carga de una base no se divide entre viajes. Buscamos el camión más chico que alcanza con los viajes permitidos.</p>
+            <h2 id="titulo-datos">Datos del convoy</h2>
             <label class="campo">
-                <span>¿Cuántas toneladas necesita cada base? En orden, separadas por espacios (hasta 12 bases, de 1 a 99 t). Ejemplo: <b>4&nbsp;8&nbsp;3&nbsp;6&nbsp;5&nbsp;2&nbsp;7</b></span>
-                <textarea id="lista-cargas" class="campo-corto" spellcheck="false"></textarea>
+                <span>Toneladas por base</span>
+                <textarea id="lista-cargas" class="campo-corto" spellcheck="false" placeholder="4 8 3 6 5" aria-describedby="pista-cargas"></textarea>
+                <small class="pista" id="pista-cargas">En orden, separadas por espacios. Hasta 12 bases, de 1 a 99 t.</small>
             </label>
             <label class="campo">
-                <span>¿Cuántos viajes puede hacer el camión como máximo? (1 a 12)</span>
-                <input id="viajes-permitidos" type="number" min="1" max="12" value="3">
+                <span>Viajes máximos</span>
+                <input id="viajes-permitidos" type="number" min="1" max="12" value="3" placeholder="3" aria-describedby="pista-viajes">
+                <small class="pista" id="pista-viajes">De 1 a 12.</small>
             </label>
             <div class="botones">
                 <button class="boton boton-principal" id="boton-ejecutar" type="button">Ejecutar en C++</button>

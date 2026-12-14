@@ -33,6 +33,7 @@ Se alternan. Cada uno hace un algoritmo completo y la mitad del Convex Hull.
 3. Rodrigo: Convex Hull: ordenar puntos y cadena inferior, con su animación (puntos por clic en el mapa). HECHO
 4. Ernesto: Convex Hull: cadena superior y unir las cadenas en el polígono; integración y pulido final. HECHO
 5. Ernesto (acordado con Rodrigo): correcciones tras probar la web: el Convex Hull termina en el polígono y se simplifican los textos del convoy y la red. HECHO
+6. Ernesto (acordado con Rodrigo): la web ya no explica los problemas y la entrada de datos es más corta (etiqueta, placeholder y pista por campo). HECHO
 
 ## Reglas de código C++
 
@@ -54,7 +55,7 @@ Material de referencia: https://github.com/rodo-code/Algoritmica-2-2026
 - Cada módulo: ingreso manual, ejemplo precargado, validación, botones Reproducir/Pausar, Anterior, Siguiente, Reiniciar, control de velocidad y texto que explica el paso actual.
 - Animaciones: Union Find muestra enlaces, representantes, árbol y unidades conectadas/aisladas; búsqueda binaria muestra izq, mid, der y el reparto por viajes; Convex Hull muestra cada punto probado, el giro y los descartados.
 - El Convex Hull termina en el polígono del territorio, que es lo que dice la encuesta que se le mandó al profe. No agregar cálculos que la encuesta no pide.
-- Textos de la interfaz para alguien que nunca vio el problema: título como pregunta, ayuda en frases cortas, un ejemplo concreto en cada campo y una respuesta final de una línea. Los términos técnicos (izq, mid, der, representante, buscar) se quedan en la explicación de los pasos, acompañados de una frase simple.
+- Textos de la interfaz: la web NO explica los problemas (lo hacemos en la exposición). El panel de datos tiene un título corto ("Datos de la red", "Datos del convoy", "Avistamientos") y cada campo lleva etiqueta de 1 a 3 palabras, placeholder con un ejemplo real y una pista de una línea (`<small class="pista">` con `aria-describedby`) con el formato y los límites. Los errores son cortos y dicen qué arreglar ("Línea 2: escribe dos números, como 0 3."). Se quedan la explicación de cada paso de la animación (con izq, mid, der, representante, buscar acompañados de una frase simple) y la respuesta final de una línea.
 
 ## Estructura
 

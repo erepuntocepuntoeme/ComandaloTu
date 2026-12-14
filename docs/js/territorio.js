@@ -35,20 +35,20 @@ function leer_entrada(){
         var partes = linea.split(/\s+/);
         var x = Number(partes[0]), y = Number(partes[1]);
         if(partes.length !== 2 || !Number.isInteger(x) || !Number.isInteger(y)){
-            return { error: "Línea " + (i + 1) + ": escribe dos enteros separados por un espacio, por ejemplo 40 30." };
+            return { error: "Línea " + (i + 1) + ": escribe dos números, como 40 30." };
         }
         if(x < 0 || x > ANCHO_KM || y < 0 || y > ALTO_KM){
             return { error: "Línea " + (i + 1) + ": x va de 0 a " + ANCHO_KM + " e y de 0 a " + ALTO_KM + "." };
         }
         for(var j = 0; j < avistamientos.length; j++){
             if(avistamientos[j][0] === x && avistamientos[j][1] === y){
-                return { error: "Línea " + (i + 1) + ": el avistamiento (" + x + ", " + y + ") está repetido." };
+                return { error: "Línea " + (i + 1) + ": el punto (" + x + ", " + y + ") está repetido." };
             }
         }
         avistamientos.push([x, y]);
     }
     if(avistamientos.length > MAXIMO_AVISTAMIENTOS){
-        return { error: "Usa como máximo " + MAXIMO_AVISTAMIENTOS + " avistamientos para que la animación se pueda seguir." };
+        return { error: "Máximo " + MAXIMO_AVISTAMIENTOS + " puntos." };
     }
     return { avistamientos: avistamientos };
 }
@@ -56,8 +56,8 @@ function leer_entrada(){
 function ejecutar(){
     var entrada = leer_entrada();
     if(entrada.error){ mostrar_error(entrada.error); return; }
-    if(entrada.avistamientos.length < 3){ mostrar_error("Marca al menos 3 avistamientos para formar un territorio."); return; }
-    if(!motorListo){ mostrar_error("El C++ todavía no se cargó. Espera un momento o ejecuta make web."); return; }
+    if(entrada.avistamientos.length < 3){ mostrar_error("Marca al menos 3 puntos."); return; }
+    if(!motorListo){ mostrar_error("El C++ todavía está cargando. Espera un momento."); return; }
     mostrar_error("");
 
     // Mismo formato que un ejercicio de consola: "N" y luego N lineas "x y"
@@ -106,7 +106,7 @@ function agregar_con_clic(evento){
     var x = Math.min(ANCHO_KM, Math.max(0, Math.round(punto.x / 10)));
     var y = Math.min(ALTO_KM, Math.max(0, Math.round((ALTO_MAPA - punto.y) / 10)));
     for(var i = 0; i < entrada.avistamientos.length; i++){
-        if(entrada.avistamientos[i][0] === x && entrada.avistamientos[i][1] === y){ mostrar_error("Ya hay un avistamiento en (" + x + ", " + y + ")."); return; }
+        if(entrada.avistamientos[i][0] === x && entrada.avistamientos[i][1] === y){ mostrar_error("Ya hay un punto en (" + x + ", " + y + ")."); return; }
     }
     entrada.avistamientos.push([x, y]);
     escribir_avistamientos(entrada.avistamientos);

@@ -29,15 +29,16 @@
 
     <main class="modulo">
         <section class="panel panel-datos" aria-labelledby="titulo-datos">
-            <h2 id="titulo-datos">¿Qué unidades pueden comunicarse con el Cuartel General?</h2>
-            <p class="ayuda">Cada número es una unidad; la 0 es el Cuartel General (CG). Un enlace de radio une dos unidades. Una unidad está <b>conectada</b> si puede llegar al CG, directo o pasando por otras unidades. Si no, está <b>aislada</b>.</p>
+            <h2 id="titulo-datos">Datos de la red</h2>
             <label class="campo">
-                <span>¿Cuántas unidades hay, contando el CG? (2 a 16)</span>
-                <input id="cantidad-unidades" type="number" min="2" max="16" value="10">
+                <span>Unidades</span>
+                <input id="cantidad-unidades" type="number" min="2" max="16" value="10" placeholder="10" aria-describedby="pista-unidades">
+                <small class="pista" id="pista-unidades">De 2 a 16. La 0 es el Cuartel General.</small>
             </label>
             <label class="campo">
-                <span>Enlaces de radio, uno por línea. Ejemplo: <b>0&nbsp;3</b> = radio entre el CG y la unidad 3. También puedes tocar dos unidades en el mapa.</span>
-                <textarea id="lista-enlaces" spellcheck="false"></textarea>
+                <span>Enlaces</span>
+                <textarea id="lista-enlaces" spellcheck="false" placeholder="0 3&#10;3 5&#10;1 2" aria-describedby="pista-enlaces"></textarea>
+                <small class="pista" id="pista-enlaces">Un enlace por línea: dos unidades. O toca dos unidades en el mapa.</small>
             </label>
             <div class="botones">
                 <button class="boton boton-principal" id="boton-ejecutar" type="button">Ejecutar en C++</button>

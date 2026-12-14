@@ -247,6 +247,11 @@ a{ color: inherit; }
 
 .campo textarea{ min-height: 9.5rem; resize: vertical; line-height: 1.5; }
 
+/* Pista de una linea debajo de cada campo: formato y limites */
+.pista{ display: block; margin-top: 0.3rem; color: var(--texto-suave); font-size: 0.9rem; font-weight: 400; line-height: 1.35; }
+.pista-arriba{ margin: 0 0 0.8rem; }
+.campo input::placeholder, .campo textarea::placeholder{ color: var(--texto-suave); opacity: 0.6; }
+
 .botones{ display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 .boton{

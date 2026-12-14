@@ -29,11 +29,12 @@
 
     <main class="modulo">
         <section class="panel panel-datos" aria-labelledby="titulo-datos">
-            <h2 id="titulo-datos">¿Qué zona controla el enemigo?</h2>
-            <p class="ayuda">Toca el mapa para marcar dónde vieron al enemigo; toca un avistamiento para borrarlo. También puedes escribir uno por línea (<b>x y</b>, en km).</p>
+            <h2 id="titulo-datos">Avistamientos</h2>
+            <p class="pista pista-arriba" id="pista-mapa">Toca el mapa para marcar un avistamiento; tócalo otra vez para borrarlo.</p>
             <label class="campo">
-                <span>Coordenadas: x de 0 a 100, y de 0 a 70</span>
-                <textarea id="lista-avistamientos" spellcheck="false"></textarea>
+                <span>Puntos</span>
+                <textarea id="lista-avistamientos" spellcheck="false" placeholder="40 30&#10;10 20&#10;65 4" aria-describedby="pista-puntos"></textarea>
+                <small class="pista" id="pista-puntos">Uno por línea: x y. x de 0 a 100, y de 0 a 70.</small>
             </label>
             <div class="botones">
                 <button class="boton boton-principal" id="boton-ejecutar" type="button">Ejecutar en C++</button>
@@ -44,7 +45,7 @@
         </section>
 
         <section class="panel panel-mapa" aria-label="Mapa táctico de avistamientos">
-            <svg id="mapa" role="img" aria-label="Avistamientos enemigos, cadenas y polígono del territorio"></svg>
+            <svg id="mapa" role="img" aria-label="Avistamientos enemigos, cadenas y polígono del territorio" aria-describedby="pista-mapa"></svg>
         </section>
 
         <section class="panel panel-arbol" aria-labelledby="titulo-pila">
