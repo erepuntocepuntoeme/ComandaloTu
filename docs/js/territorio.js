@@ -2,7 +2,8 @@
 // El algoritmo corre en C++ (algoritmos/territorio.cpp). Aqui solo se dibujan
 // los pasos que el C++ registro. Las posiciones de los pasos son posiciones en
 // la lista de puntos YA ORDENADA que devuelve el puente (respuesta.puntos).
-// Fase 1 = cadena inferior (commit 3). Fase 2 = cadena superior (commit 4).
+// Fase 1 = cadena inferior. Fase 2 = cadena superior. Fase 3 = unir las cadenas
+// en el poligono y calcular su area (el area tambien la calcula el C++).
 var EJEMPLO_AVISTAMIENTOS = "40 30\n10 20\n65 4\n30 50\n80 18\n55 55\n25 8\n90 40\n45 6\n70 35\n50 10";
 var MAXIMO_AVISTAMIENTOS = 25;
 var ANCHO_KM = 100, ALTO_KM = 70; // 1 km = 10 unidades del mapa
@@ -15,6 +16,7 @@ var tablaArreglos = document.getElementById("tabla-arreglos");
 var listaPila = document.getElementById("pila");
 var nombreCadena = document.getElementById("nombre-cadena");
 var giroDetalle = document.getElementById("giro-detalle");
+var tituloGiro = document.getElementById("titulo-giro");
 
 var pasos = [];
 var puntosOrdenados = []; // [x, y, numero de avistamiento original], en el orden del C++
@@ -93,6 +95,7 @@ function volver_a_edicion(){
         dibujar_avistamiento(avistamientos[i][0], avistamientos[i][1], "A" + (i + 1), "var(--aislada)", i);
     }
     dibujar_pila([], 0);
+    tituloGiro.textContent = "Último giro";
     giroDetalle.textContent = "Todavía ninguno";
     tablaArreglos.innerHTML = "";
     explicacion.innerHTML = avistamientos.length + " avistamientos. Toca el mapa para agregar más o presiona <b>Ejecutar en C++</b>.";
@@ -122,11 +125,12 @@ function borrar_avistamiento(numero){
 
 // ---------- Estado reconstruido a partir de los pasos del C++ ----------
 
-// Aplica los pasos 0..indice. "descartar" y "agregar" copian el pop_back / push_back del C++.
+// Aplica los pasos 0..indice. "descartar", "agregar" y "vertice" copian el pop_back / push_back del C++.
 function estado_hasta(indice){
     var estado = {
         ordenados: 0, fase: 0, probado: -1, giro: null, cambio: -1,
-        cadenas: { 1: [], 2: [] }, descartados: { 1: [], 2: [] }, listas: { 1: false, 2: false }
+        cadenas: { 1: [], 2: [] }, descartados: { 1: [], 2: [] }, listas: { 1: false, 2: false },
+        poligono: [], termino: null, suma: 0, area: null
     };
     for(var i = 0; i <= indice; i++){
         var paso = pasos[i];
@@ -155,10 +159,33 @@ function estado_hasta(indice){
             estado.listas[paso.a] = true;
             estado.probado = -1;
             estado.giro = null;
+        } else if(paso.tipo === "unir_cadenas"){
+            estado.fase = 3;
+        } else if(paso.tipo === "vertice"){
+            estado.poligono.push(paso.a);
+            estado.cambio = paso.a;
+        } else if(paso.tipo === "sumar_area"){
+            estado.termino = { vertice: paso.a, cruz: paso.b };
+            estado.suma = paso.c;
+        } else if(paso.tipo === "area_total"){
+            estado.termino = null;
+            estado.area = paso.a;
         }
     }
     return estado;
 }
+
+// El poligono se cierra cuando el C++ termino de copiar los vertices y empieza el area
+function poligono_cerrado(estado){ return estado.termino !== null || estado.area !== null; }
+
+// Posiciones (en puntos) de los dos vertices del lado que se esta sumando
+function lado_del_termino(estado){
+    var vertices = estado.poligono;
+    var indice = estado.termino.vertice;
+    return [vertices[indice], vertices[(indice + 1) % vertices.length]];
+}
+
+function con_signo(valor){ return (valor > 0 ? "+" : "") + String(valor).replace("-", "−"); }
 
 function nombre_punto(posicion){
     var punto = puntosOrdenados[posicion];
@@ -197,8 +224,31 @@ function texto_del_paso(paso, estado){
         var lista = estado.cadenas[a].map(function(posicion){ return "P" + posicion; }).join(" → ");
         var nombre = a === 1 ? "inferior" : "superior";
         var final = "Cadena " + nombre + " lista con " + b + " puntos: <b>" + lista + "</b>.";
-        if(a === 1 && !estado.listas[2]) final += " Falta la cadena superior para cerrar el polígono.";
+        if(a === 1) final += " Falta la cadena superior para cerrar el polígono.";
+        else final += " Con las dos cadenas ya tenemos todo el borde del territorio.";
         return final;
+    }
+    if(paso.tipo === "unir_cadenas"){
+        var inferior = estado.cadenas[1], superior = estado.cadenas[2];
+        return "Unimos las cadenas. La inferior (" + a + " puntos) termina en P" + inferior[inferior.length - 1] +
+            ", donde empieza la superior (" + b + " puntos), y la superior termina en P" + superior[superior.length - 1] +
+            ", donde empieza la inferior. Para no repetir esos extremos, de cada cadena se copian todos menos el último.";
+    }
+    if(paso.tipo === "vertice") return "<code>push_back()</code>: " + nombre_punto(a) + " es el vértice <b>v" + b + "</b> del territorio.";
+    if(paso.tipo === "sumar_area"){
+        var lado = lado_del_termino(estado);
+        var desde = puntosOrdenados[lado[0]], hasta = puntosOrdenados[lado[1]];
+        var siguiente = (a + 1) % estado.poligono.length;
+        var texto = "Lado v" + a + " → v" + siguiente + ": <code>producto_cruz(P" + lado[0] + ", P" + lado[1] + ")</code> = " +
+            desde[0] + "·" + hasta[1] + " − " + desde[1] + "·" + hasta[0] + " = <b>" + con_signo(b) + "</b>. Suma: " + con_signo(c) + ".";
+        if(a === 0) texto += " Cada término es el doble del área del triángulo entre el origen (0, 0) y el lado: si gira antihorario suma y si gira horario resta.";
+        if(siguiente === 0) texto += " Es el último lado: <code>(i+1)%n</code> vuelve al primer vértice.";
+        return texto;
+    }
+    if(paso.tipo === "area_total"){
+        if(b < 3) return "Todos los avistamientos están en una misma recta: el territorio es un segmento y su área es <b>0 km²</b>.";
+        return "<code>area()</code> = |" + String(estado.suma).replace("-", "−") + "| / 2 = <b>" + a + " km²</b>. El enemigo controla un territorio de " + b +
+            " vértices; los avistamientos en gris quedaron dentro o sobre el borde.";
     }
     return paso.tipo;
 }
@@ -206,8 +256,10 @@ function texto_del_paso(paso, estado){
 function mostrar_paso(indice){
     var estado = estado_hasta(indice);
     dibujar_mapa(estado);
-    dibujar_pila(estado.cadenas[estado.fase] || [], estado.fase);
-    dibujar_giro(estado);
+    if(estado.fase === 3) dibujar_vertices(estado);
+    else dibujar_pila(estado.cadenas[estado.fase] || [], estado.fase);
+    if(estado.fase === 3) dibujar_calculo_area(estado);
+    else dibujar_giro(estado);
     dibujar_tabla(estado);
     explicacion.innerHTML = texto_del_paso(pasos[indice], estado);
 }
@@ -246,8 +298,12 @@ function dibujar_mapa(estado){
         crear_elemento_svg("line", { x1: xBarrido, y1: 0, x2: xBarrido, y2: ALTO_MAPA, "class": "barrido" }, mapa);
     }
 
-    linea_de_cadena(estado.cadenas[1], "var(--conectada)");
-    linea_de_cadena(estado.cadenas[2], "var(--conectada)");
+    if(poligono_cerrado(estado)) dibujar_territorio(estado);
+    else{
+        linea_de_cadena(estado.cadenas[1], "var(--conectada)");
+        linea_de_cadena(estado.cadenas[2], "var(--conectada)");
+        linea_de_cadena(estado.poligono, "var(--aislada)"); // Vertices copiados hasta ahora
+    }
 
     if(estado.giro !== null && estado.probado !== -1){
         var colorGiro = estado.giro.valor === 1 ? "var(--conectada)" : (estado.giro.valor === -1 ? "var(--aislada)" : "var(--sola)");
@@ -262,11 +318,42 @@ function dibujar_mapa(estado){
         var yaOrdenado = posicion < estado.ordenados;
         var nombre = yaOrdenado ? "P" + posicion : "A" + (punto[2] + 1);
         var color = "var(--aislada)";
-        if(estado.fase > 0 && estado.descartados[estado.fase].indexOf(posicion) !== -1) color = "var(--sola)";
+        if(estado.fase === 3) color = "var(--sola)"; // Con las dos cadenas listas, lo que no es borde quedo adentro
+        else if(estado.fase > 0 && estado.descartados[estado.fase].indexOf(posicion) !== -1) color = "var(--sola)";
         if(estado.cadenas[1].indexOf(posicion) !== -1 || estado.cadenas[2].indexOf(posicion) !== -1) color = "var(--conectada)";
         if(posicion === estado.probado) color = "var(--activo)";
+        if(estado.termino !== null && lado_del_termino(estado).indexOf(posicion) !== -1) color = "var(--activo)";
         dibujar_avistamiento(punto[0], punto[1], nombre, color, punto[2]);
     }
+
+    if(estado.area !== null){
+        var etiqueta = crear_elemento_svg("g", { "class": "area-etiqueta" }, mapa);
+        crear_elemento_svg("rect", { x: 610, y: 32, width: 370, height: 58 }, etiqueta);
+        crear_texto_svg("Territorio enemigo: " + estado.area + " km²", { x: 795, y: 70 }, etiqueta);
+    }
+}
+
+// Zona enemiga rellena. Mientras se suma el area, el lado actual y su
+// triangulo con el origen (0, 0), que es lo que mide cada producto cruz.
+function dibujar_territorio(estado){
+    var coordenadas = [];
+    for(var i = 0; i < estado.poligono.length; i++){
+        var punto = puntosOrdenados[estado.poligono[i]];
+        coordenadas.push(a_mapa_x(punto[0]) + "," + a_mapa_y(punto[1]));
+    }
+    crear_elemento_svg("polygon", { points: coordenadas.join(" "), "class": "territorio-zona" }, mapa);
+    if(estado.termino === null) return;
+
+    var lado = lado_del_termino(estado);
+    var desde = puntosOrdenados[lado[0]], hasta = puntosOrdenados[lado[1]];
+    var origen = a_mapa_x(0) + "," + a_mapa_y(0);
+    var extremos = a_mapa_x(desde[0]) + "," + a_mapa_y(desde[1]) + " " + a_mapa_x(hasta[0]) + "," + a_mapa_y(hasta[1]);
+    var suma = estado.termino.cruz >= 0;
+    crear_elemento_svg("polygon", { points: origen + " " + extremos, "class": "area-triangulo " + (suma ? "area-suma" : "area-resta") }, mapa);
+    crear_elemento_svg("polyline", { points: extremos, "class": "area-lado" }, mapa);
+    crear_texto_svg("O (0, 0)", { x: 26, y: ALTO_MAPA - 12, "class": "area-origen" }, mapa);
+    crear_texto_svg(con_signo(estado.termino.cruz), { x: (a_mapa_x(desde[0]) + a_mapa_x(hasta[0])) / 2, y: (a_mapa_y(desde[1]) + a_mapa_y(hasta[1])) / 2 - 16,
+        "class": "area-termino", fill: suma ? "var(--activo)" : "var(--texto-suave)" }, mapa);
 }
 
 function dibujar_pila(cadena, fase){
@@ -279,14 +366,37 @@ function dibujar_pila(cadena, fase){
     listaPila.innerHTML = html;
 }
 
+// Fase 3: la lista de vertices del poligono, en el orden en que el C++ los copio
+function dibujar_vertices(estado){
+    nombreCadena.textContent = "Polígono del territorio";
+    var resaltado = estado.termino !== null ? estado.termino.vertice : estado.poligono.length - 1;
+    var html = "";
+    for(var i = 0; i < estado.poligono.length; i++){
+        html += "<li" + (i === resaltado ? ' class="tope"' : "") + "><span>" + nombre_punto(estado.poligono[i]) + "</span><span>v" + i + "</span></li>";
+    }
+    if(estado.poligono.length === 0) html = '<li class="vacio">Vacío</li>';
+    listaPila.innerHTML = html;
+}
+
+function dibujar_calculo_area(estado){
+    tituloGiro.textContent = "Área (Poligono.cpp)";
+    if(estado.area !== null){
+        giroDetalle.innerHTML = "|" + String(estado.suma).replace("-", "−") + "| / 2 = <code>" + estado.area + " km²</code>";
+    } else if(estado.termino !== null){
+        var lado = lado_del_termino(estado);
+        giroDetalle.innerHTML = "<code>producto_cruz(P" + lado[0] + ", P" + lado[1] + ")</code> = " + con_signo(estado.termino.cruz) + ", suma = " + con_signo(estado.suma);
+    } else giroDetalle.textContent = "Copiando los vértices de las dos cadenas";
+}
+
 function dibujar_giro(estado){
+    tituloGiro.textContent = "Último giro";
     if(estado.giro === null){ giroDetalle.textContent = "Sin giro en este paso"; return; }
     giroDetalle.innerHTML = "<code>orientacion(P" + estado.giro.penultimo + ", P" + estado.giro.ultimo + ", P" + estado.probado + ")</code> = " +
         estado.giro.valor + " (" + texto_giro(estado.giro.valor) + ")";
 }
 
 function dibujar_tabla(estado){
-    var filas = ["posición", "x", "y", "avistamiento", "en la cadena"];
+    var filas = ["posición", "x", "y", "avistamiento", estado.fase === 3 ? "en el polígono" : "en la cadena"];
     var html = "";
     for(var f = 0; f < filas.length; f++){
         html += "<tr" + (f === 0 ? ' class="indices"' : "") + "><th scope=\"row\">" + (f === 0 ? "puntos[]" : filas[f]) + "</th>";
@@ -298,6 +408,11 @@ function dibujar_tabla(estado){
             else if(f === 1 && ordenado) valor = punto[0];
             else if(f === 2 && ordenado) valor = punto[1];
             else if(f === 3 && ordenado) valor = "A" + (punto[2] + 1);
+            else if(f === 4 && estado.fase === 3){
+                var vertice = estado.poligono.indexOf(posicion);
+                if(vertice !== -1) valor = "v" + vertice;
+                else if(poligono_cerrado(estado)) valor = "adentro";
+            }
             else if(f === 4 && estado.fase > 0){
                 if(estado.cadenas[estado.fase].indexOf(posicion) !== -1) valor = "sí";
                 else if(estado.descartados[estado.fase].indexOf(posicion) !== -1) valor = "no";

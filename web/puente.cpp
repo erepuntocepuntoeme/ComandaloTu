@@ -57,6 +57,13 @@ string puntos_a_json(){
     return salida.str();
 }
 
+// ostringstream escribe 2770 o 2770.5 (to_string escribiria 2770.000000)
+string numero_a_json(double valor){
+    ostringstream salida;
+    salida << valor;
+    return salida.str();
+}
+
 string error_json(string mensaje){
     return "{\"error\":\"" + mensaje + "\"}";
 }
@@ -139,7 +146,9 @@ const char* ejecutar_territorio(const char* textoEntrada){
     territorio_enemigo(avistamientos);
     respuestaJson = "{\"pasos\":" + pasos_a_json() + ",\"puntos\":" + puntos_a_json()
                   + ",\"cadenaInferior\":" + lista_a_json(cadenaInferior)
-                  + ",\"cadenaSuperior\":" + lista_a_json(cadenaSuperior) + "}";
+                  + ",\"cadenaSuperior\":" + lista_a_json(cadenaSuperior)
+                  + ",\"poligono\":" + lista_a_json(verticesTerritorio)
+                  + ",\"area\":" + numero_a_json(areaTerritorio) + "}";
     return respuestaJson.c_str();
 }
 

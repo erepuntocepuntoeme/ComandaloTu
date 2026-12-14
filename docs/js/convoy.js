@@ -150,7 +150,7 @@ function texto_del_paso(paso, estado){
     }
     if(paso.tipo === "cargar") return "Base " + (a + 1) + ": se suben " + cargasEjecutadas[a] + " t. El camión del viaje " + c + " lleva " + b + " de " + estado.capacidad + ".";
     if(paso.tipo === "factible"){
-        if(c === 1) return "Con capacidad " + a + " bastan " + b + " viaje" + (b === 1 ? "" : "s") + ": <code>factibilidad(" + a + ")</code> es <b>verdadero</b>.";
+        if(c === 1) return "Con capacidad " + a + " " + (b === 1 ? "basta 1 viaje" : "bastan " + b + " viajes") + ": <code>factibilidad(" + a + ")</code> es <b>verdadero</b>.";
         return "Con capacidad " + a + " se necesitan más de " + estado.viajesPermitidos + " viajes: <code>factibilidad(" + a + ")</code> es <b>falso</b>.";
     }
     if(paso.tipo === "mover_der") return b + " alcanza, así que la respuesta es " + b + " o menos: <code>der = " + c + "</code>. Se descarta todo lo que está a la derecha.";

@@ -41,7 +41,7 @@
         </section>
 
         <section class="panel panel-mapa" aria-label="Mapa táctico de avistamientos">
-            <svg id="mapa" role="img" aria-label="Avistamientos enemigos y cadena del territorio"></svg>
+            <svg id="mapa" role="img" aria-label="Avistamientos enemigos, cadenas y polígono del territorio"></svg>
         </section>
 
         <section class="panel panel-arbol" aria-labelledby="titulo-pila">
@@ -49,13 +49,14 @@
             <p class="ayuda">La cadena es una pila: el punto nuevo entra arriba y, si el giro no es antihorario, el de arriba sale.</p>
             <h3 class="subtitulo" id="nombre-cadena">Cadena inferior</h3>
             <ol class="historial pila" id="pila" reversed></ol>
-            <h3 class="subtitulo">Último giro</h3>
+            <h3 class="subtitulo" id="titulo-giro">Último giro</h3>
             <p class="giro-detalle" id="giro-detalle">Todavía ninguno</p>
             <ul class="leyenda">
                 <li style="--color: var(--activo)">Punto probado</li>
                 <li style="--color: var(--conectada)">En la cadena</li>
                 <li style="--color: var(--sola)">Descartado</li>
                 <li style="--color: var(--aislada)">Avistamiento</li>
+                <li class="leyenda-zona">Territorio enemigo</li>
             </ul>
         </section>
 

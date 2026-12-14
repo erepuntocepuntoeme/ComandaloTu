@@ -1,11 +1,12 @@
 // Problema 3: territorio enemigo (Convex Hull, cadena monotona de Andrew).
 // Los exploradores reportan puntos de avistamiento. El poligono convexo que
 // los encierra a todos es la zona que probablemente controla el enemigo.
-// Commit 3: ordenar los puntos y construir la cadena inferior.
-// Commit 4: cadena superior, unir las dos cadenas y calcular el area.
+// Pasos: ordenar los puntos, cadena inferior, cadena superior, unir las dos
+// cadenas en el poligono y calcular su area (km cuadrados).
 #include <iostream>
 #include <vector>
 #include <algorithm>
+#include <cmath>
 #include "pasos.h"
 
 using namespace std;
@@ -17,6 +18,8 @@ struct Punto{
 vector<Punto> puntos;           // Avistamientos ya ordenados por x (y por y si empatan)
 vector<int> numeroAvistamiento; // Posicion que tenia cada punto antes de ordenar
 vector<int> cadenaInferior, cadenaSuperior; // Posiciones (en puntos) de cada cadena
+vector<int> verticesTerritorio; // Posiciones de los vertices del poligono, en sentido antihorario
+double areaTerritorio;
 
 double producto_cruz(Punto A, Punto B){
     return (A.x * B.y) - (A.y * B.x);
@@ -73,12 +76,57 @@ vector<int> construir_cadena_inferior(){
     return cadena;
 }
 
-// COMMIT 4 (Ernesto): mismo recorrido que construir_cadena_inferior, pero de derecha
-// a izquierda (actual desde puntos.size()-1 hasta 0) y con registrar_paso("fase", 2, 0, 0)
-// y registrar_paso("cadena_lista", 2, ...). La web ya dibuja los pasos de la fase 2.
+// Mismo recorrido que la cadena inferior, pero de derecha a izquierda.
+// Caminando por el borde de arriba hacia la izquierda tambien se gira
+// siempre en sentido antihorario, asi que la regla de la pila es la misma.
 vector<int> construir_cadena_superior(){
     vector<int> cadena;
+    registrar_paso("fase", 2, 0, 0);
+    for(int actual=(int)puntos.size()-1;actual>=0;actual--){
+        registrar_paso("probar", actual, 0, 0);
+        while(cadena.size() >= 2){
+            int penultimo = cadena[cadena.size()-2];
+            int ultimo = cadena[cadena.size()-1];
+            int giro = orientacion(puntos[penultimo], puntos[ultimo], puntos[actual]);
+            registrar_paso("giro", penultimo, ultimo, giro);
+            if(giro == 1) break; // Giro antihorario: el ultimo punto se queda
+            cadena.pop_back();
+            registrar_paso("descartar", ultimo, 0, 0);
+        }
+        cadena.push_back(actual);
+        registrar_paso("agregar", actual, 0, 0);
+    }
+    registrar_paso("cadena_lista", 2, cadena.size(), 0);
     return cadena;
+}
+
+// El ultimo punto de cada cadena es el primero de la otra (los extremos
+// izquierdo y derecho), asi que de cada cadena se copian todos menos el ultimo.
+vector<int> unir_cadenas(vector<int> inferior, vector<int> superior){
+    vector<int> vertices;
+    registrar_paso("unir_cadenas", inferior.size(), superior.size(), 0);
+    for(int i=0;i<(int)inferior.size()-1;i++){
+        vertices.push_back(inferior[i]);
+        registrar_paso("vertice", inferior[i], vertices.size()-1, 0);
+    }
+    for(int i=0;i<(int)superior.size()-1;i++){
+        vertices.push_back(superior[i]);
+        registrar_paso("vertice", superior[i], vertices.size()-1, 0);
+    }
+    return vertices;
+}
+
+// Igual que area() de Poligono.cpp: suma el producto cruz de cada vertice
+// con el siguiente (el ultimo con el primero) y divide entre 2.
+double area(vector<Punto> poligono){
+    int cantidadVertices = poligono.size();
+    double areaAcumulada = 0;
+    for(int i=0;i<cantidadVertices;i++){
+        double cruz = producto_cruz(poligono[i], poligono[(i+1)%cantidadVertices]);
+        areaAcumulada += cruz;
+        registrar_paso("sumar_area", i, cruz, areaAcumulada);
+    }
+    return abs(areaAcumulada)/2;
 }
 
 void territorio_enemigo(vector<Punto> avistamientos){
@@ -87,6 +135,9 @@ void territorio_enemigo(vector<Punto> avistamientos){
     ordenar_puntos(avistamientos);
     cadenaInferior = construir_cadena_inferior();
     cadenaSuperior = construir_cadena_superior();
-    // COMMIT 4 (Ernesto): unir cadenaInferior y cadenaSuperior en el poligono
-    // (sin repetir los extremos) y calcular su area como en Poligono.cpp del profe.
+    verticesTerritorio = unir_cadenas(cadenaInferior, cadenaSuperior);
+    vector<Punto> poligono;
+    for(int posicion : verticesTerritorio) poligono.push_back(puntos[posicion]);
+    areaTerritorio = area(poligono);
+    registrar_paso("area_total", areaTerritorio, verticesTerritorio.size(), 0);
 }

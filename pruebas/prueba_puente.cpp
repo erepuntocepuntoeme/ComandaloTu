@@ -42,6 +42,8 @@ int main(){
     respuesta = ejecutar_territorio("4\n0 5\n0 0\n5 0\n5 5\n");
     verificar(contiene(respuesta, "\"puntos\":[[0,0,1],[0,5,0],[5,0,2],[5,5,3]]"), "territorio: puntos ordenados con su numero original");
     verificar(contiene(respuesta, "\"cadenaInferior\":[0,2,3]"), "territorio: cadena inferior en el JSON");
+    verificar(contiene(respuesta, "\"cadenaSuperior\":[3,1,0],\"poligono\":[0,2,3,1],\"area\":25}"), "territorio: el JSON termina con la cadena superior, el poligono y el area");
+    verificar(contiene(ejecutar_territorio("3\n0 0\n3 0\n0 3\n"), "\"area\":4.5}"), "territorio: un area con decimales sale como 4.5");
     verificar(contiene(ejecutar_territorio("2\n0 0\n1 1"), "al menos 3"), "territorio: menos de 3 avistamientos da error");
     verificar(contiene(ejecutar_territorio("3\n0 0\n1 1"), "Faltan"), "territorio: faltan avistamientos da error");
 
