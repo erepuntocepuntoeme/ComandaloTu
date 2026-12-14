@@ -70,6 +70,7 @@ docs/red.html                 módulo 1 (Union Find)
 docs/convoy.html              módulo 2 (búsqueda binaria)
 docs/territorio.html          módulo 3 (Convex Hull; avistamientos por clic en el mapa)
 docs/css/estilos.css          colores y componentes compartidos
+docs/img/emblema-*.webp       emblema del proyecto (barra y portada); eslogan: "Este es el barrio de los militares"
 docs/js/motor.js              carga el WebAssembly; ejecutar_en_cpp(nombre, texto)
 docs/js/reproductor.js        crear_reproductor(contenedor, mostrarPaso): controles compartidos
 docs/js/mapa.js               dibujar_fondo_mapa(svg): mapa 1000x700 con cuadrícula A-J / 1-7

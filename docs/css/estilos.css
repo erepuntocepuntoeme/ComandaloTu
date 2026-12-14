@@ -46,11 +46,25 @@ a{ color: inherit; }
 }
 
 .barra-marca{
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
     font-family: var(--titulo);
     font-size: 1.6rem;
     letter-spacing: 0.02em;
     text-decoration: none;
     color: var(--activo);
+}
+
+.barra-marca img{ flex: none; display: block; }
+
+.barra-marca-texto{ display: flex; flex-direction: column; line-height: 1.05; }
+
+.barra-marca-texto small{
+    font-family: var(--cuerpo);
+    font-size: 0.85rem;
+    letter-spacing: 0;
+    color: var(--texto-suave);
 }
 
 .barra-nav{
@@ -89,9 +103,24 @@ a{ color: inherit; }
 .portada h1{
     font-family: var(--titulo);
     font-weight: 400;
-    font-size: clamp(3rem, 7vw, 5.6rem);
+    font-size: clamp(2.8rem, 4.6vw, 4.4rem);
     line-height: 0.95;
     margin: 0 0 1.2rem;
+}
+
+.portada-emblema{
+    display: block;
+    width: min(240px, 60vw);
+    height: auto;
+    margin: 0 0 1.2rem;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));
+}
+
+.portada-texto .portada-eslogan{
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--activo);
+    margin: -0.4rem 0 1.2rem;
 }
 
 .portada-texto p{
@@ -378,6 +407,12 @@ a{ color: inherit; }
 .nodo-dato{ font-family: var(--cuerpo); font-size: 13px; text-anchor: middle; fill: var(--texto-suave); }
 .arista{ stroke: var(--texto-suave); stroke-width: 2; }
 .arista-cambio{ stroke: var(--activo); stroke-width: 4; }
+
+@media (max-width: 700px){
+    .barra-marca-texto small{ display: none; }
+    .barra{ flex-wrap: wrap; gap: 0.5rem 1rem; padding: 0.6rem 1rem; }
+    .barra-nav{ width: 100%; }
+}
 
 @media (max-width: 1150px){
     .modulo{
