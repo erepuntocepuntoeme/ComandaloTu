@@ -1,6 +1,8 @@
 // Modulo 2: convoy de abastecimiento (busqueda binaria en la respuesta).
 // El algoritmo corre en C++ (algoritmos/convoy.cpp). Aqui solo se dibujan
 // los pasos que el C++ registro: no se decide nada del algoritmo en JavaScript.
+// Tiene dos vistas con los mismos pasos: "Algoritmo" (este archivo) y "Mision"
+// (mision_convoy.js). mostrar_paso dibuja la que esta visible.
 //
 // Pasos que llegan del C++ (a, b, c):
 //   inicializar(cantidadBases, viajesPermitidos)
@@ -29,7 +31,9 @@ var listaHistorial = document.getElementById("historial");
 
 var pasos = [];
 var cargasEjecutadas = [];
+var indiceMostrado = -1; // Paso que se ve ahora; al cambiar de pestana se redibuja este mismo
 var reproductor = crear_reproductor(document.getElementById("consola"), mostrar_paso);
+var pestanas = crear_pestanas(document.getElementById("pestanas"), redibujar);
 
 // ---------- Entrada y validacion ----------
 
@@ -65,6 +69,8 @@ function ejecutar(){
     if(respuesta.error){ mostrar_error("El C++ rechazó la entrada: " + respuesta.error); return; }
     cargasEjecutadas = entrada.cargas;
     pasos = respuesta.pasos;
+    bitacora.cargar(mensajes_de_mision());
+    reiniciar_camion_mision();
     reproductor.cargar(pasos.length);
     reproductor.reproducir();
 }
@@ -74,14 +80,24 @@ function mostrar_error(texto){ mensajeError.textContent = texto; }
 // Al editar los datos se vuelve al modo de edicion: se ven las bases sin repartir
 function volver_a_edicion(){
     pasos = [];
+    indiceMostrado = -1;
     reproductor.vaciar();
+    bitacora.vaciar();
+    reiniciar_camion_mision();
     var entrada = leer_entrada();
     var campoVacio = campoCargas.value.trim() === ""; // Vacio no es un error: se ve el ejemplo del placeholder
     mostrar_error(campoVacio ? "" : (entrada.error || ""));
     cargasEjecutadas = entrada.error ? [] : entrada.cargas;
     var estado = estado_inicial(cargasEjecutadas.length, entrada.error ? 0 : entrada.viajes);
     dibujar_todo(estado);
+    dibujar_mision(estado, -1);
     explicacion.innerHTML = "Escribe las toneladas de cada base y los viajes, o presiona <b>Ejecutar en C++</b>.";
+}
+
+// Al cambiar de pestana se dibuja el mismo paso en la otra vista (sin pasos, las dos ya estan dibujadas)
+function redibujar(){
+    reiniciar_camion_mision();
+    if(pasos.length > 0 && indiceMostrado >= 0) mostrar_paso(indiceMostrado);
 }
 
 // ---------- Estado reconstruido a partir de los pasos del C++ ----------
@@ -163,7 +179,12 @@ function texto_del_paso(paso, estado){
 }
 
 function mostrar_paso(indice){
+    indiceMostrado = indice;
     var estado = estado_hasta(indice);
+    if(pestanas.actual() === "mision"){
+        dibujar_mision(estado, indice);
+        return;
+    }
     dibujar_todo(estado);
     var texto = texto_del_paso(pasos[indice], estado);
     if(indice === pasos.length - 1) texto += "<br>" + resumen_final(estado);
@@ -356,6 +377,7 @@ document.getElementById("boton-limpiar").addEventListener("click", function(){
 campoCargas.addEventListener("input", volver_a_edicion);
 campoViajes.addEventListener("input", volver_a_edicion);
 
+preparar_mision();
 campoCargas.value = EJEMPLO_CARGAS;
 campoViajes.value = EJEMPLO_VIAJES;
 volver_a_edicion();
