@@ -439,6 +439,7 @@ a{ color: inherit; }
 
 .historial li.alcanza{ border-left-color: var(--conectada); }
 .historial li.no-alcanza{ border-left-color: var(--aislada); }
+.historial li span:first-child{ white-space: nowrap; }
 .historial li.vacio{ border-left-color: transparent; color: var(--texto-suave); background: none; }
 
 .recta-descartada{ fill: var(--curva); }
@@ -471,11 +472,3 @@ a{ color: inherit; }
 .giro-detalle code{ font-family: var(--cuerpo); font-weight: 700; color: var(--activo); }
 .leyenda li.leyenda-zona::before{ background: rgba(228, 96, 78, 0.3); outline: 2px solid var(--aislada); outline-offset: -2px; }
 .territorio-zona{ fill: rgba(228, 96, 78, 0.22); stroke: var(--aislada); stroke-width: 5; stroke-linejoin: round; }
-.area-triangulo{ stroke-width: 2; stroke-dasharray: 8 6; }
-.area-suma{ fill: rgba(242, 179, 61, 0.18); stroke: var(--activo); }
-.area-resta{ fill: rgba(125, 143, 156, 0.25); stroke: var(--sola); }
-.area-lado{ fill: none; stroke: var(--activo); stroke-width: 7; stroke-linecap: round; }
-.area-origen{ font-family: var(--cuerpo); font-weight: 700; font-size: 20px; fill: var(--texto); }
-.area-termino{ font-family: var(--cuerpo); font-weight: 700; font-size: 24px; text-anchor: middle; paint-order: stroke; stroke: var(--noche); stroke-width: 5px; }
-.area-etiqueta rect{ fill: var(--panel); stroke: var(--aislada); stroke-width: 3; rx: 4px; }
-.area-etiqueta text{ font-family: var(--cuerpo); font-weight: 700; font-size: 28px; text-anchor: middle; fill: var(--texto); }

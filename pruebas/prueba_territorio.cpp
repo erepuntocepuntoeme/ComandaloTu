@@ -1,4 +1,4 @@
-// Pruebas del Convex Hull: ordenar, cadena inferior, cadena superior, poligono y area.
+// Pruebas del Convex Hull: ordenar, cadena inferior, cadena superior y poligono.
 // El ejemplo esta resuelto a mano en apuntes/commit3-convex-hull-inferior.md
 // y apuntes/commit4-convex-hull-superior.md
 #include <iostream>
@@ -63,10 +63,6 @@ int main(){
     verificar(orientacion(origen, derecha, abajo) == -1, "orientacion: giro a la derecha es horario (-1)");
     verificar(orientacion(origen, derecha, enLinea) == 0, "orientacion: puntos en linea son colineales (0)");
 
-    // area(), con el mismo poligono del main de Poligono.cpp del profe
-    double datosProfe[7][2] = {{2,1},{4,0},{6,2},{5,5},{4,5},{2,4},{0,2}};
-    verificar(area(crear_puntos(7, datosProfe)) == 17.5, "area: el poligono de Poligono.cpp mide 17.5");
-
     // Ejemplo precargado de la web: 11 avistamientos en el orden en que se reportan
     double datosEjemplo[11][2] = {{40,30},{10,20},{65,4},{30,50},{80,18},{55,55},{25,8},{90,40},{45,6},{70,35},{50,10}};
     territorio_enemigo(crear_puntos(11, datosEjemplo));
@@ -88,13 +84,10 @@ int main(){
     double poligonoEsperado[7][2] = {{10,20},{25,8},{65,4},{80,18},{90,40},{55,55},{30,50}};
     verificar(cadena_es(verticesTerritorio, 7, poligonoEsperado), "ejemplo: poligono (10,20) (25,8) (65,4) (80,18) (90,40) (55,55) (30,50)");
     verificar(contar_pasos("vertice", 0, false) == 7, "ejemplo: los extremos (10,20) y (90,40) no se repiten");
-    verificar(contar_pasos("sumar_area", 0, false) == 7, "ejemplo: un producto cruz por cada lado del poligono");
-    verificar(pasos[pasos.size()-2].tipo == "sumar_area" && pasos[pasos.size()-2].valorC == 5540, "ejemplo: la suma de productos cruz es 5540");
-    verificar(areaTerritorio == 2770, "ejemplo: area = 5540 / 2 = 2770 km2");
-    verificar(pasos.back().tipo == "area_total" && pasos.back().valorA == 2770, "ejemplo: el ultimo paso es area_total(2770)");
-    verificar(pasos.size() == 118, "ejemplo: la animacion tiene 118 pasos");
+    verificar(pasos.back().tipo == "poligono_listo" && pasos.back().valorA == 7, "ejemplo: el ultimo paso es poligono_listo(7)");
+    verificar(pasos.size() == 111, "ejemplo: la animacion tiene 111 pasos");
 
-    // Todos en una linea: solo quedan los extremos y el territorio no tiene area
+    // Todos en una linea: solo quedan los extremos y el territorio es un segmento
     double datosLinea[4][2] = {{3,3},{1,1},{4,4},{2,2}};
     territorio_enemigo(crear_puntos(4, datosLinea));
     double lineaEsperada[2][2] = {{1,1},{4,4}};
@@ -102,7 +95,6 @@ int main(){
     double lineaSuperior[2][2] = {{4,4},{1,1}};
     verificar(cadena_es(cadenaSuperior, 2, lineaSuperior), "colineales: la cadena superior va de (4,4) a (1,1)");
     verificar(cadena_es(verticesTerritorio, 2, lineaEsperada), "colineales: el poligono es el segmento (1,1) (4,4)");
-    verificar(areaTerritorio == 0, "colineales: area 0");
 
     // Mismo x: sort desempata por y
     double datosMismoX[4][2] = {{0,5},{0,0},{5,0},{5,5}};
@@ -113,26 +105,24 @@ int main(){
     verificar(cadena_es(cadenaSuperior, 3, cuadradoSuperior), "cuadrado: cadena superior (5,5) (0,5) (0,0)");
     double cuadradoPoligono[4][2] = {{0,0},{5,0},{5,5},{0,5}};
     verificar(cadena_es(verticesTerritorio, 4, cuadradoPoligono), "cuadrado: poligono (0,0) (5,0) (5,5) (0,5)");
-    verificar(areaTerritorio == 25, "cuadrado: area 25");
 
     // Cuadrado con un punto adentro y dos sobre los bordes: ninguno de esos es vertice
     double datosConBordes[7][2] = {{0,0},{10,0},{10,10},{0,10},{5,5},{10,4},{5,10}};
     territorio_enemigo(crear_puntos(7, datosConBordes));
     double conBordesPoligono[4][2] = {{0,0},{10,0},{10,10},{0,10}};
     verificar(cadena_es(verticesTerritorio, 4, conBordesPoligono), "cuadrado con bordes: (5,5), (10,4) y (5,10) quedan fuera del poligono");
-    verificar(areaTerritorio == 100, "cuadrado con bordes: area 100");
 
     // Triangulo: los 3 puntos son vertices
     double datosTriangulo[3][2] = {{0,3},{4,0},{0,0}};
     territorio_enemigo(crear_puntos(3, datosTriangulo));
     double trianguloPoligono[3][2] = {{0,0},{4,0},{0,3}};
     verificar(cadena_es(verticesTerritorio, 3, trianguloPoligono), "triangulo: poligono (0,0) (4,0) (0,3)");
-    verificar(areaTerritorio == 6, "triangulo: area 4 * 3 / 2 = 6");
 
-    // Los puntos del profe: (2,1) esta sobre el lado de (0,2) a (4,0), asi que sale
+    // Los puntos de Poligono.cpp del profe: (2,1) esta sobre el lado de (0,2) a (4,0), asi que sale
+    double datosProfe[7][2] = {{2,1},{4,0},{6,2},{5,5},{4,5},{2,4},{0,2}};
     territorio_enemigo(crear_puntos(7, datosProfe));
-    verificar(verticesTerritorio.size() == 6, "puntos de Poligono.cpp: (2,1) es colineal y no es vertice");
-    verificar(areaTerritorio == 17.5, "puntos de Poligono.cpp: el area sigue siendo 17.5");
+    double profePoligono[6][2] = {{0,2},{4,0},{6,2},{5,5},{4,5},{2,4}};
+    verificar(cadena_es(verticesTerritorio, 6, profePoligono), "puntos de Poligono.cpp: (2,1) es colineal y no es vertice");
 
     if(pruebasFallidas == 0) cout << "Todas las pruebas pasaron" << endl;
     else cout << pruebasFallidas << " prueba(s) fallaron" << endl;

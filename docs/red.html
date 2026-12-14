@@ -26,14 +26,14 @@
 
     <main class="modulo">
         <section class="panel panel-datos" aria-labelledby="titulo-datos">
-            <h2 id="titulo-datos">Enlaces de radio</h2>
-            <p class="ayuda">La unidad 0 es el Cuartel General. Escribe un enlace por línea (<b>a b</b>) o toca dos unidades en el mapa.</p>
+            <h2 id="titulo-datos">¿Qué unidades pueden comunicarse con el Cuartel General?</h2>
+            <p class="ayuda">Cada número es una unidad; la 0 es el Cuartel General (CG). Un enlace de radio une dos unidades. Una unidad está <b>conectada</b> si puede llegar al CG, directo o pasando por otras unidades. Si no, está <b>aislada</b>.</p>
             <label class="campo">
-                <span>Cantidad de unidades (2 a 16)</span>
+                <span>¿Cuántas unidades hay, contando el CG? (2 a 16)</span>
                 <input id="cantidad-unidades" type="number" min="2" max="16" value="10">
             </label>
             <label class="campo">
-                <span>Enlaces en orden de instalación</span>
+                <span>Enlaces de radio, uno por línea. Ejemplo: <b>0&nbsp;3</b> = radio entre el CG y la unidad 3. También puedes tocar dos unidades en el mapa.</span>
                 <textarea id="lista-enlaces" spellcheck="false"></textarea>
             </label>
             <div class="botones">
@@ -50,13 +50,13 @@
 
         <section class="panel panel-arbol" aria-labelledby="titulo-arbol">
             <h2 id="titulo-arbol">Árbol de representantes</h2>
-            <p class="ayuda">Cada flecha va de una unidad a su representante. La raíz de cada árbol representa al grupo.</p>
+            <p class="ayuda">Así guarda los grupos Union Find. Cada flecha va de una unidad a su <b>representante</b>; la de arriba (la raíz) representa a todo el grupo. Dos unidades se comunican si llegan a la misma raíz. Cada grupo tiene su color.</p>
             <svg id="arbol" role="img" aria-label="Bosque del Union Find"></svg>
             <ul class="leyenda">
                 <li style="--color: var(--activo)">Paso actual</li>
                 <li style="--color: var(--conectada)">Conectada al CG</li>
                 <li style="--color: var(--aislada)">Aislada</li>
-                <li style="--color: var(--sola)">Sin grupo</li>
+                <li style="--color: var(--sola)">Sola, sin enlaces</li>
             </ul>
         </section>
 
@@ -74,7 +74,7 @@
             </div>
             <div class="progreso"><div data-barra="progreso"></div></div>
             <div class="consola-cuerpo">
-                <p class="explicacion" id="explicacion" aria-live="polite">Carga el ejemplo o escribe tus enlaces y presiona <b>Ejecutar en C++</b>.</p>
+                <p class="explicacion" id="explicacion" aria-live="polite">Escribe los enlaces de radio o tócalos en el mapa, o usa el ejemplo, y presiona <b>Ejecutar en C++</b>.</p>
                 <div class="tabla-desplazable">
                     <table class="tabla-arreglos" id="tabla-arreglos"></table>
                 </div>

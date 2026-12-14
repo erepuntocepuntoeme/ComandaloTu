@@ -24,7 +24,7 @@ var reproductor = crear_reproductor(document.getElementById("consola"), mostrar_
 function leer_entrada(){
     var cantidad = Number(campoUnidades.value);
     if(!Number.isInteger(cantidad) || cantidad < 2 || cantidad > 16){
-        return { error: "La cantidad de unidades debe ser un entero entre 2 y 16." };
+        return { error: "La cantidad de unidades debe ser un número entero de 2 a 16 (contando el CG)." };
     }
     var lineas = campoEnlaces.value.split("\n");
     var enlaces = [];
@@ -35,13 +35,13 @@ function leer_entrada(){
         var unidadA = Number(partes[0]);
         var unidadB = Number(partes[1]);
         if(partes.length !== 2 || !Number.isInteger(unidadA) || !Number.isInteger(unidadB)){
-            return { error: "Línea " + (i + 1) + ": escribe dos números separados por un espacio, por ejemplo 0 3." };
+            return { error: "Línea " + (i + 1) + ": escribe los números de dos unidades separados por un espacio, por ejemplo 0 3." };
         }
         if(unidadA < 0 || unidadA >= cantidad || unidadB < 0 || unidadB >= cantidad){
-            return { error: "Línea " + (i + 1) + ": las unidades van de 0 a " + (cantidad - 1) + "." };
+            return { error: "Línea " + (i + 1) + ": con " + cantidad + " unidades, los números van de 0 a " + (cantidad - 1) + "." };
         }
         if(unidadA === unidadB){
-            return { error: "Línea " + (i + 1) + ": un enlace necesita dos unidades distintas." };
+            return { error: "Línea " + (i + 1) + ": un enlace une dos unidades distintas (escribiste " + unidadA + " " + unidadB + ")." };
         }
         enlaces.push([unidadA, unidadB]);
     }
@@ -82,7 +82,7 @@ function volver_a_edicion(){
     dibujar_mapa(estado);
     dibujar_arbol(estado);
     dibujar_tabla(estado);
-    explicacion.innerHTML = "Toca dos unidades del mapa para agregar un enlace, o presiona <b>Ejecutar en C++</b>.";
+    explicacion.innerHTML = "Toca dos unidades del mapa para instalar una radio entre ellas, o presiona <b>Ejecutar en C++</b>.";
 }
 
 function tocar_unidad(unidad){
@@ -155,23 +155,28 @@ function nombre_unidad(unidad){ return unidad === 0 ? "el Cuartel General (0)" :
 
 function texto_del_paso(paso){
     var a = paso.a, b = paso.b, c = paso.c;
-    if(paso.tipo === "inicializar") return "<code>inicializar(" + a + ")</code>: cada unidad empieza sola, así que <code>representante[i] = i</code>, rango 0 y tamaño 1.";
-    if(paso.tipo === "enlace") return "Enlace " + (a + 1) + ": se instala la radio entre " + nombre_unidad(b) + " y " + nombre_unidad(c) + ". Llamamos <code>unir(" + b + ", " + c + ")</code> y buscamos la raíz de cada una.";
+    if(paso.tipo === "inicializar") return "Al principio no hay radios: cada unidad está sola en su propio grupo. En el código, <code>inicializar(" + a +
+        ")</code> pone <code>representante[i] = i</code>, rango 0 y tamaño 1.";
+    if(paso.tipo === "enlace") return "Enlace " + (a + 1) + ": se instala una radio entre " + nombre_unidad(b) + " y " + nombre_unidad(c) +
+        ". Para juntar sus grupos llamamos <code>unir(" + b + ", " + c + ")</code>, que primero busca la raíz (el jefe del grupo) de cada una.";
     if(paso.tipo === "visitar"){
-        if(a === b) return "<code>buscar(" + a + ")</code>: <code>representante[" + a + "] = " + a + "</code>, así que " + a + " es la raíz de su grupo.";
-        return "<code>buscar(" + a + ")</code>: <code>representante[" + a + "] = " + b + "</code>, todavía no es la raíz. Subimos a " + b + ".";
+        if(a === b) return "<code>buscar(" + a + ")</code>: <code>representante[" + a + "] = " + a + "</code>, apunta a sí misma, así que " + a + " es la raíz de su grupo.";
+        return "<code>buscar(" + a + ")</code>: <code>representante[" + a + "] = " + b + "</code>. Todavía no es la raíz: seguimos subiendo a " + b + ".";
     }
-    if(paso.tipo === "comprimir") return "Compresión de caminos: <code>representante[" + a + "] = " + b + "</code>. La unidad " + a + " ahora apunta directo a la raíz.";
-    if(paso.tipo === "unir") return "Unión por rango: la raíz " + a + " se cuelga de la raíz " + b + ". El grupo de " + b + " ahora tiene " + c + " unidades.";
-    if(paso.tipo === "subir_rango") return "Los dos árboles tenían el mismo rango, así que el de la raíz " + a + " sube a " + b + ".";
-    if(paso.tipo === "ya_conectadas") return "Las dos unidades ya tienen la misma raíz (" + c + "). El enlace " + a + "–" + b + " es redundante: no se une nada.";
-    if(paso.tipo === "verificar") return "Se instalaron todos los enlaces. La raíz del Cuartel General es <b>" + a + "</b>. Ahora revisamos cada unidad con <code>buscar</code>.";
+    if(paso.tipo === "comprimir") return "Atajo (compresión de caminos): <code>representante[" + a + "] = " + b + "</code>. La unidad " + a + " ahora apunta directo a la raíz, así la próxima búsqueda es más rápida.";
+    if(paso.tipo === "unir") return "Se juntan los dos grupos: la raíz " + a + " pasa a depender de la raíz " + b + " (unión por rango: el árbol más bajo se cuelga del más alto). El grupo ahora tiene " + c + " unidades.";
+    if(paso.tipo === "subir_rango") return "Los dos árboles tenían la misma altura (rango), así que el de la raíz " + a + " crece a rango " + b + ".";
+    if(paso.tipo === "ya_conectadas") return capitalizar(nombre_unidad(a)) + " y " + nombre_unidad(b) + " ya se comunicaban (las dos llegan a la raíz " + c + "). Esta radio no cambia nada: el enlace es redundante.";
+    if(paso.tipo === "verificar") return "Ya se instalaron todos los enlaces. La raíz del grupo del CG es <b>" + a + "</b>. Ahora revisamos cada unidad con <code>buscar</code>: si llega a esa misma raíz, se comunica con el CG.";
     if(paso.tipo === "resultado"){
-        if(b === 1) return "<code>buscar(" + a + ")</code> da la misma raíz que el Cuartel General: " + nombre_unidad(a) + " está <b>conectada</b>.";
-        return "<code>buscar(" + a + ")</code> da otra raíz: " + nombre_unidad(a) + " está <b>aislada</b>.";
+        if(a === 0) return "<code>buscar(0)</code>: es el propio Cuartel General, así que está conectado.";
+        if(b === 1) return "<code>buscar(" + a + ")</code> llega a la raíz del CG: " + nombre_unidad(a) + " está <b>conectada</b>.";
+        return "<code>buscar(" + a + ")</code> llega a otra raíz: " + nombre_unidad(a) + " está <b>aislada</b>, no puede hablar con el CG.";
     }
     return paso.tipo;
 }
+
+function capitalizar(texto){ return texto.charAt(0).toUpperCase() + texto.slice(1); }
 
 function mostrar_paso(indice){
     var estado = estado_hasta(indice);
@@ -179,23 +184,48 @@ function mostrar_paso(indice){
     dibujar_arbol(estado);
     dibujar_tabla(estado);
     var texto = texto_del_paso(pasos[indice]);
-    if(indice === pasos.length - 1) texto += resumen_final(estado);
+    if(indice === pasos.length - 1) texto += "<br>" + resumen_final(estado);
     explicacion.innerHTML = texto;
 }
 
+// "4", "8 y 9", "1, 2 y 3"
+function lista_con_y(numeros){
+    if(numeros.length === 1) return String(numeros[0]);
+    return numeros.slice(0, -1).join(", ") + " y " + numeros[numeros.length - 1];
+}
+
+// Respuesta en una linea. Las aisladas se agrupan por la raiz que el C++ dejo en representante[]
 function resumen_final(estado){
-    var aisladas = [];
-    for(var i = 0; i < estado.cantidad; i++) if(estado.resultado[i] === 0) aisladas.push(i);
-    if(aisladas.length === 0) return " Toda la red quedó conectada al Cuartel General.";
-    var conectadas = estado.cantidad - aisladas.length;
-    if(conectadas === 1) return " Resultado: solo el Cuartel General está conectado; aisladas: " + aisladas.join(", ") + ".";
-    return " Resultado: " + conectadas + " unidades conectadas; aisladas: " + aisladas.join(", ") + ".";
+    var conectadas = [], aisladas = [], grupos = {}, raices = [];
+    for(var unidad = 1; unidad < estado.cantidad; unidad++){
+        if(estado.resultado[unidad] === 1){ conectadas.push(unidad); continue; }
+        aisladas.push(unidad);
+        var raiz = raiz_para_mostrar(estado, unidad);
+        if(!grupos[raiz]){ grupos[raiz] = []; raices.push(raiz); }
+        grupos[raiz].push(unidad);
+    }
+    if(aisladas.length === 0) return "<b>Respuesta: todas las unidades se comunican con el CG.</b>";
+
+    var texto = conectadas.length === 0 ? "<b>Respuesta: ninguna unidad se comunica con el CG.</b>"
+                                        : "<b>Respuesta: conectadas con el CG: " + lista_con_y(conectadas) + ".</b>";
+    var detalles = [], sinEnlaces = [];
+    for(var g = 0; g < raices.length; g++){
+        var grupo = grupos[raices[g]];
+        if(grupo.length === 1) sinEnlaces.push(grupo[0]);
+        else detalles.push({ unidades: grupo, texto: "solo se comunican entre ellas" });
+    }
+    if(sinEnlaces.length > 0) detalles.push({ unidades: sinEnlaces, texto: sinEnlaces.length === 1 ? "no tiene ningún enlace" : "no tienen ningún enlace" });
+    // Si una sola frase explica a todas las aisladas, no hace falta repetir los numeros
+    for(var d = 0; d < detalles.length; d++){
+        detalles[d] = detalles.length === 1 ? detalles[d].texto : lista_con_y(detalles[d].unidades) + " " + detalles[d].texto;
+    }
+    return texto + " Aislada" + (aisladas.length === 1 ? "" : "s") + ": " + lista_con_y(aisladas) + " (" + detalles.join("; ") + ").";
 }
 
 // ---------- Dibujo ----------
 
-// Solo para elegir un color: sigue los punteros que ya estan en el arreglo
-function raiz_para_color(estado, unidad){
+// Solo para mostrar (color y resumen): sigue los punteros que el C++ ya dejo en el arreglo
+function raiz_para_mostrar(estado, unidad){
     while(estado.representante[unidad] !== unidad) unidad = estado.representante[unidad];
     return unidad;
 }
@@ -203,7 +233,7 @@ function raiz_para_color(estado, unidad){
 function color_unidad(estado, unidad){
     if(estado.resultado[unidad] === 1) return "var(--conectada)";
     if(estado.resultado[unidad] === 0) return "var(--aislada)";
-    var raiz = raiz_para_color(estado, unidad);
+    var raiz = raiz_para_mostrar(estado, unidad);
     if(estado.tamanio[raiz] === 1) return "var(--sola)";
     return COLORES_GRUPO[raiz % COLORES_GRUPO.length];
 }

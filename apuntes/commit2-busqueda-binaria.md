@@ -71,8 +71,9 @@ convoy.js: JSON.parse → reproductor.js → mostrar_paso(i) dibuja
 Qué dibuja cada parte (todo sale de los pasos del C++):
 - **Mapa:** la ruta del depósito por las bases B1..BN. Cada base se pinta del color de su viaje y la base actual en amarillo.
 - **Barras de viajes:** una fila por viaje, con la carga del camión y una línea amarilla en la capacidad que se prueba. Si hace falta un viaje de más, aparece en rojo.
-- **Panel de búsqueda binaria:** la recta de capacidades de `cargaMayor` a `cargaTotal`, con `izq`, `mid` y `der`. Lo gris ya se descartó. Debajo están las capacidades probadas, con alcanza o no alcanza.
+- **Panel de búsqueda binaria:** la recta de capacidades de `cargaMayor` a `cargaTotal`, con `izq`, `mid` y `der`. Lo gris ya se descartó. Debajo están los camiones probados, con alcanza o no alcanza.
 - **Tabla:** `cargaBase[]` y `viajeDeBase[]`, con la celda que acaba de cambiar resaltada.
+- **Respuesta final (commit 5):** una línea que contesta la pregunta del módulo: "Respuesta: el camión necesita al menos 14 toneladas. Viaje 1: bases 1 y 2 (12 t). Viaje 2: bases 3, 4 y 5 (14 t). Viaje 3: bases 6 y 7 (9 t)." Las bases y la carga de cada viaje salen de los pasos `cargar` del último `factibilidad(14)`; JS solo las junta en una frase.
 
 **JS no decide nada:** no calcula `mid`, no compara cargas con la capacidad, no decide si alcanza. Solo copia: `probar(8, 21, 35)` → dibuja mid en 21; `cargar(1, 12, 1)` → la base 2 va en el viaje 1 y el camión lleva 12.
 

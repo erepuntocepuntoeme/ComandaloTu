@@ -35,19 +35,19 @@ var reproductor = crear_reproductor(document.getElementById("consola"), mostrar_
 
 function leer_entrada(){
     var partes = campoCargas.value.trim().split(/[\s,;]+/);
-    if(partes.length === 1 && partes[0] === "") return { error: "Escribe la carga de al menos una base." };
+    if(partes.length === 1 && partes[0] === "") return { error: "Escribe cuántas toneladas necesita cada base, por ejemplo 4 8 3." };
     if(partes.length > MAXIMO_BASES) return { error: "Usa como máximo " + MAXIMO_BASES + " bases para que la animación se pueda seguir." };
     var cargas = [];
     for(var i = 0; i < partes.length; i++){
         var carga = Number(partes[i]);
         if(!Number.isInteger(carga) || carga < 1 || carga > 99){
-            return { error: "Base " + (i + 1) + ": la carga debe ser un entero entre 1 y 99 (escribiste \"" + partes[i] + "\")." };
+            return { error: "Base " + (i + 1) + ": escribe un número entero de toneladas, de 1 a 99 (escribiste \"" + partes[i] + "\")." };
         }
         cargas.push(carga);
     }
     var viajes = Number(campoViajes.value);
     if(!Number.isInteger(viajes) || viajes < 1 || viajes > 12){
-        return { error: "Los viajes permitidos deben ser un entero entre 1 y 12." };
+        return { error: "Los viajes deben ser un número entero de 1 a 12." };
     }
     return { cargas: cargas, viajes: viajes };
 }
@@ -80,7 +80,7 @@ function volver_a_edicion(){
     cargasEjecutadas = entrada.error ? [] : entrada.cargas;
     var estado = estado_inicial(cargasEjecutadas.length, entrada.error ? 0 : entrada.viajes);
     dibujar_todo(estado);
-    explicacion.innerHTML = "Escribe las cargas y los viajes, o presiona <b>Ejecutar en C++</b>.";
+    explicacion.innerHTML = "Escribe las toneladas de cada base y los viajes, o presiona <b>Ejecutar en C++</b>.";
 }
 
 // ---------- Estado reconstruido a partir de los pasos del C++ ----------
@@ -140,22 +140,24 @@ function estado_hasta(indice){
 
 function texto_del_paso(paso, estado){
     var a = paso.a, b = paso.b, c = paso.c;
-    if(paso.tipo === "inicializar") return "Hay " + a + " bases y " + b + " viajes permitidos. Buscamos la capacidad más chica del camión que alcance.";
-    if(paso.tipo === "limites") return "Límites: <code>izq = " + a + "</code> (la carga más grande: con menos, esa base no cabe nunca) y <code>der = " + b + "</code> (la carga total: con eso basta un viaje).";
-    if(paso.tipo === "probar") return "<code>izq = " + a + "</code>, <code>der = " + c + "</code>, así que <code>mid = (" + a + " + " + c + ") / 2 = " + b + "</code>. Llamamos <code>factibilidad(" + b + ")</code>.";
+    if(paso.tipo === "inicializar") return "Hay " + a + " bases y el camión puede hacer como máximo " + b + " viaje" + (b === 1 ? "" : "s") + ". Buscamos el camión más chico que alcance.";
+    if(paso.tipo === "limites") return "El camión no puede ser más chico que la base más pesada (" + a + " t), porque esa base no cabría nunca. Y con " + b +
+        " t (todo junto) basta 1 viaje. La respuesta está entre <code>izq = " + a + "</code> y <code>der = " + b + "</code>.";
+    if(paso.tipo === "probar") return "Probamos un camión de " + b + " t, el del medio: <code>mid = (" + a + " + " + c + ") / 2 = " + b + "</code>. Llamamos <code>factibilidad(" + b +
+        ")</code> para ver si alcanza con " + estado.viajesPermitidos + " viaje" + (estado.viajesPermitidos === 1 ? "" : "s") + ".";
     if(paso.tipo === "nuevo_viaje"){
-        if(a === 1) return "El camión sale en el viaje 1 con capacidad " + c + ".";
-        if(a > estado.viajesPermitidos) return "La base " + (b + 1) + " no cabe. Haría falta el viaje " + a + ", pero solo hay " + estado.viajesPermitidos + ": <b>no alcanza</b>.";
-        return "La base " + (b + 1) + " (" + cargasEjecutadas[b] + " t) ya no cabe: el camión vuelve y empieza el viaje " + a + ".";
+        if(a === 1) return "Viaje 1: el camión de " + c + " t sale del depósito.";
+        if(a > estado.viajesPermitidos) return "La base " + (b + 1) + " no cabe y ya se usaron los " + estado.viajesPermitidos + " viajes: con este camión <b>no alcanza</b>.";
+        return "La base " + (b + 1) + " (" + cargasEjecutadas[b] + " t) ya no cabe: el camión vuelve al depósito y sale en el viaje " + a + ".";
     }
-    if(paso.tipo === "cargar") return "Base " + (a + 1) + ": se suben " + cargasEjecutadas[a] + " t. El camión del viaje " + c + " lleva " + b + " de " + estado.capacidad + ".";
+    if(paso.tipo === "cargar") return "Base " + (a + 1) + ": se suben " + cargasEjecutadas[a] + " t. En este viaje el camión lleva " + b + " de " + estado.capacidad + " t.";
     if(paso.tipo === "factible"){
-        if(c === 1) return "Con capacidad " + a + " " + (b === 1 ? "basta 1 viaje" : "bastan " + b + " viajes") + ": <code>factibilidad(" + a + ")</code> es <b>verdadero</b>.";
-        return "Con capacidad " + a + " se necesitan más de " + estado.viajesPermitidos + " viajes: <code>factibilidad(" + a + ")</code> es <b>falso</b>.";
+        if(c === 1) return "Con un camión de " + a + " t " + (b === 1 ? "basta 1 viaje" : "bastan " + b + " viajes") + ": <code>factibilidad(" + a + ")</code> es <b>verdadero</b>, alcanza.";
+        return "Con un camión de " + a + " t harían falta más de " + estado.viajesPermitidos + " viajes: <code>factibilidad(" + a + ")</code> es <b>falso</b>, no alcanza.";
     }
-    if(paso.tipo === "mover_der") return b + " alcanza, así que la respuesta es " + b + " o menos: <code>der = " + c + "</code>. Se descarta todo lo que está a la derecha.";
-    if(paso.tipo === "mover_izq") return b + " no alcanza, ni nada menor: <code>izq = " + b + " + 1 = " + a + "</code>. Se descarta todo lo que está a la izquierda.";
-    if(paso.tipo === "respuesta") return "<code>izq = der = " + a + "</code>: la búsqueda termina. La capacidad mínima es <b>" + a + "</b>. Ahora vemos el reparto con esa capacidad.";
+    if(paso.tipo === "mover_der") return "Un camión de " + b + " t alcanza, así que buscamos uno igual o más chico: <code>der = " + c + "</code>. Lo de la derecha se descarta.";
+    if(paso.tipo === "mover_izq") return "Un camión de " + b + " t no alcanza, y uno más chico tampoco: <code>izq = " + b + " + 1 = " + a + "</code>. Lo de la izquierda se descarta.";
+    if(paso.tipo === "respuesta") return "<code>izq = der = " + a + "</code>: ya no queda nada por probar. El camión más chico que alcanza es de <b>" + a + " t</b>. Ahora vemos cómo se reparten las bases con ese camión.";
     return paso.tipo;
 }
 
@@ -163,18 +165,25 @@ function mostrar_paso(indice){
     var estado = estado_hasta(indice);
     dibujar_todo(estado);
     var texto = texto_del_paso(pasos[indice], estado);
-    if(indice === pasos.length - 1) texto += resumen_final(estado);
+    if(indice === pasos.length - 1) texto += "<br>" + resumen_final(estado);
     explicacion.innerHTML = texto;
 }
 
+// "1", "1 y 2", "3, 4 y 5"
+function lista_con_y(numeros){
+    if(numeros.length === 1) return String(numeros[0]);
+    return numeros.slice(0, -1).join(", ") + " y " + numeros[numeros.length - 1];
+}
+
+// Respuesta en una linea: el tamanio del camion y que bases van en cada viaje
 function resumen_final(estado){
-    var partes = [];
+    var texto = "<b>Respuesta: el camión necesita al menos " + estado.respuesta + " toneladas.</b>";
     for(var v = 0; v < estado.viajes.length; v++){
-        var cargas = [];
-        for(var t = 0; t < estado.viajes[v].tramos.length; t++) cargas.push(cargasEjecutadas[estado.viajes[v].tramos[t].base]);
-        partes.push(cargas.join(" + "));
+        var bases = [];
+        for(var t = 0; t < estado.viajes[v].tramos.length; t++) bases.push(estado.viajes[v].tramos[t].base + 1);
+        texto += " Viaje " + estado.viajes[v].numero + ": base" + (bases.length === 1 ? " " : "s ") + lista_con_y(bases) + " (" + estado.viajes[v].carga + " t).";
     }
-    return " Resultado: cada camión necesita <b>" + estado.respuesta + " t</b>. Reparto: " + partes.join(" | ") + ".";
+    return texto;
 }
 
 // ---------- Dibujo ----------
@@ -235,7 +244,7 @@ function dibujar_base(estado, base){
 // Barras de carga: una fila por viaje, con la linea de la capacidad que se esta probando
 function dibujar_viajes(estado){
     var izquierda = 150, ancho = 800, arriba = 360, abajo = 680;
-    crear_texto_svg(estado.capacidad === null ? "Carga del camión en cada viaje" : "Carga del camión en cada viaje con capacidad " + estado.capacidad,
+    crear_texto_svg(estado.capacidad === null ? "Carga del camión en cada viaje" : "Carga del camión en cada viaje (camión de " + estado.capacidad + " t)",
         { x: 20, y: arriba - 12, "class": "viaje-texto" }, mapa);
     if(estado.capacidad === null) return;
 
@@ -262,7 +271,7 @@ function dibujar_viajes(estado){
     }
     var xCapacidad = izquierda + estado.capacidad / escala * ancho;
     crear_elemento_svg("line", { x1: xCapacidad, y1: arriba - 4, x2: xCapacidad, y2: arriba + filas * (alto + 6), "class": "linea-capacidad" }, mapa);
-    crear_texto_svg("capacidad " + estado.capacidad, { x: Math.min(xCapacidad + 8, 880), y: arriba + filas * (alto + 6) + 14, "class": "texto-capacidad" }, mapa);
+    crear_texto_svg("camión de " + estado.capacidad + " t", { x: Math.min(xCapacidad + 8, 880), y: arriba + filas * (alto + 6) + 14, "class": "texto-capacidad" }, mapa);
 }
 
 // Recta de capacidades posibles: de la carga mayor a la carga total
@@ -312,8 +321,8 @@ function dibujar_historial(estado){
     var html = "";
     for(var i = 0; i < estado.historial.length; i++){
         var prueba = estado.historial[i];
-        var detalle = prueba.alcanza ? prueba.viajes + " viaje" + (prueba.viajes === 1 ? "" : "s") + ", alcanza" : "más de " + estado.viajesPermitidos + " viajes, no alcanza";
-        html += '<li class="' + (prueba.alcanza ? "alcanza" : "no-alcanza") + '"><span>capacidad ' + prueba.capacidad + "</span><span>" + detalle + "</span></li>";
+        var detalle = prueba.alcanza ? "alcanza (" + prueba.viajes + " viaje" + (prueba.viajes === 1 ? "" : "s") + ")" : "no alcanza";
+        html += '<li class="' + (prueba.alcanza ? "alcanza" : "no-alcanza") + '"><span>camión de ' + prueba.capacidad + " t</span><span>" + detalle + "</span></li>";
     }
     listaHistorial.innerHTML = html;
 }

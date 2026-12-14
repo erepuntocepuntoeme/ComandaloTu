@@ -26,14 +26,14 @@
 
     <main class="modulo">
         <section class="panel panel-datos" aria-labelledby="titulo-datos">
-            <h2 id="titulo-datos">Bases a abastecer</h2>
-            <p class="ayuda">El convoy sale del depósito y abastece las bases <b>en orden</b>. La carga de una base no se divide entre dos viajes.</p>
+            <h2 id="titulo-datos">¿Qué tan grande debe ser el camión?</h2>
+            <p class="ayuda">Un camión lleva suministros a las bases <b>en orden</b> (base 1, luego la 2...). En cada viaje abastece varias bases seguidas y vuelve. La carga de una base no se divide entre viajes. Buscamos el camión más chico que alcanza con los viajes permitidos.</p>
             <label class="campo">
-                <span>Carga de cada base, en orden (1 a 12 bases, de 1 a 99 toneladas)</span>
+                <span>¿Cuántas toneladas necesita cada base? En orden, separadas por espacios (hasta 12 bases, de 1 a 99 t). Ejemplo: <b>4&nbsp;8&nbsp;3&nbsp;6&nbsp;5&nbsp;2&nbsp;7</b></span>
                 <textarea id="lista-cargas" class="campo-corto" spellcheck="false"></textarea>
             </label>
             <label class="campo">
-                <span>Viajes permitidos (1 a 12)</span>
+                <span>¿Cuántos viajes puede hacer el camión como máximo? (1 a 12)</span>
                 <input id="viajes-permitidos" type="number" min="1" max="12" value="3">
             </label>
             <div class="botones">
@@ -50,10 +50,10 @@
 
         <section class="panel panel-arbol" aria-labelledby="titulo-busqueda">
             <h2 id="titulo-busqueda">Búsqueda binaria</h2>
-            <p class="ayuda">Capacidades posibles del camión. Lo gris ya se descartó.</p>
+            <p class="ayuda">Tamaños de camión posibles. Probamos el del medio (<b>mid</b>): si alcanza, buscamos uno más chico; si no, uno más grande. <b>izq</b> y <b>der</b> marcan lo que falta revisar; lo gris ya se descartó.</p>
             <svg id="recta" role="img" aria-label="Rango de capacidades con izq, mid y der"></svg>
             <dl class="variables" id="variables"></dl>
-            <h3 class="subtitulo">Capacidades probadas</h3>
+            <h3 class="subtitulo">Camiones probados</h3>
             <ol class="historial" id="historial"></ol>
         </section>
 
@@ -71,7 +71,7 @@
             </div>
             <div class="progreso"><div data-barra="progreso"></div></div>
             <div class="consola-cuerpo">
-                <p class="explicacion" id="explicacion" aria-live="polite">Carga el ejemplo o escribe tus cargas y presiona <b>Ejecutar en C++</b>.</p>
+                <p class="explicacion" id="explicacion" aria-live="polite">Escribe las toneladas de cada base y los viajes, o usa el ejemplo, y presiona <b>Ejecutar en C++</b>.</p>
                 <div class="tabla-desplazable">
                     <table class="tabla-arreglos" id="tabla-arreglos"></table>
                 </div>

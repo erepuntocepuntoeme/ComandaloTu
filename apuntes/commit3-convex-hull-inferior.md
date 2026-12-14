@@ -12,7 +12,7 @@ Los exploradores reportan dónde vieron al enemigo. El **polígono convexo más 
 1. **Ordenar** los puntos de izquierda a derecha (por x; si empatan, por y).
 2. **Cadena inferior** (este commit): se recorren de izquierda a derecha y se mantiene una pila. Antes de meter un punto nuevo, mientras los dos últimos de la pila y el nuevo **no giren en sentido antihorario**, se saca el último.
 3. **Cadena superior** (commit 4, Ernesto): lo mismo, pero de derecha a izquierda.
-4. **Unir** las dos cadenas y calcular el área (commit 4).
+4. **Unir** las dos cadenas en el polígono (commit 4).
 
 ¿Por qué "antihorario"? Si caminas por el borde de abajo de izquierda a derecha, para no salirte del territorio siempre doblas **a la izquierda**. Un giro a la derecha (horario) significa que el punto del medio quedó hacia adentro y no es borde. Si los tres puntos están en línea recta (colineal), el del medio tampoco aporta nada.
 
@@ -73,7 +73,7 @@ Se descartan 6 puntos (P2, P3, P6, P5, P4, P8), uno de ellos por colineal. Esto 
   - Si es 1, `break` (el último se queda). Si no, `pop_back()`.
   - Al final hace `push_back(actual)`. Cada decisión queda registrada: `probar`, `giro`, `descartar`, `agregar`.
 - `construir_cadena_superior()`: **vacía a propósito**. El comentario le dice a Ernesto exactamente qué hacer (mismo recorrido de derecha a izquierda, con `fase` 2).
-- `territorio_enemigo(avistamientos)`: limpia los pasos, ordena, arma la cadena inferior y llama a la superior. El comentario marca dónde Ernesto une las cadenas y calcula el área.
+- `territorio_enemigo(avistamientos)`: limpia los pasos, ordena, arma la cadena inferior y llama a la superior. El comentario marca dónde Ernesto une las cadenas en el polígono.
 
 ### Sintaxis que no está en el código del profe
 - `#include <algorithm>`: es la librería de `sort`. El profe usa `sort` en Kruskal sin incluirla porque `<iostream>`/`<set>` la traen de rebote con g++. Incluirla explícitamente es lo correcto y evita errores con otro compilador.

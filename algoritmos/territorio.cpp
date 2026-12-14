@@ -1,12 +1,11 @@
 // Problema 3: territorio enemigo (Convex Hull, cadena monotona de Andrew).
 // Los exploradores reportan puntos de avistamiento. El poligono convexo que
 // los encierra a todos es la zona que probablemente controla el enemigo.
-// Pasos: ordenar los puntos, cadena inferior, cadena superior, unir las dos
-// cadenas en el poligono y calcular su area (km cuadrados).
+// Pasos: ordenar los puntos, cadena inferior, cadena superior y unir las dos
+// cadenas en el poligono del territorio.
 #include <iostream>
 #include <vector>
 #include <algorithm>
-#include <cmath>
 #include "pasos.h"
 
 using namespace std;
@@ -19,7 +18,6 @@ vector<Punto> puntos;           // Avistamientos ya ordenados por x (y por y si 
 vector<int> numeroAvistamiento; // Posicion que tenia cada punto antes de ordenar
 vector<int> cadenaInferior, cadenaSuperior; // Posiciones (en puntos) de cada cadena
 vector<int> verticesTerritorio; // Posiciones de los vertices del poligono, en sentido antihorario
-double areaTerritorio;
 
 double producto_cruz(Punto A, Punto B){
     return (A.x * B.y) - (A.y * B.x);
@@ -113,20 +111,8 @@ vector<int> unir_cadenas(vector<int> inferior, vector<int> superior){
         vertices.push_back(superior[i]);
         registrar_paso("vertice", superior[i], vertices.size()-1, 0);
     }
+    registrar_paso("poligono_listo", vertices.size(), 0, 0);
     return vertices;
-}
-
-// Igual que area() de Poligono.cpp: suma el producto cruz de cada vertice
-// con el siguiente (el ultimo con el primero) y divide entre 2.
-double area(vector<Punto> poligono){
-    int cantidadVertices = poligono.size();
-    double areaAcumulada = 0;
-    for(int i=0;i<cantidadVertices;i++){
-        double cruz = producto_cruz(poligono[i], poligono[(i+1)%cantidadVertices]);
-        areaAcumulada += cruz;
-        registrar_paso("sumar_area", i, cruz, areaAcumulada);
-    }
-    return abs(areaAcumulada)/2;
 }
 
 void territorio_enemigo(vector<Punto> avistamientos){
@@ -136,8 +122,4 @@ void territorio_enemigo(vector<Punto> avistamientos){
     cadenaInferior = construir_cadena_inferior();
     cadenaSuperior = construir_cadena_superior();
     verticesTerritorio = unir_cadenas(cadenaInferior, cadenaSuperior);
-    vector<Punto> poligono;
-    for(int posicion : verticesTerritorio) poligono.push_back(puntos[posicion]);
-    areaTerritorio = area(poligono);
-    registrar_paso("area_total", areaTerritorio, verticesTerritorio.size(), 0);
 }
