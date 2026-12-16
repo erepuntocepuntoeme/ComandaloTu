@@ -254,11 +254,35 @@ function color_unidad(estado, unidad){
     return COLORES_GRUPO[raiz % COLORES_GRUPO.length];
 }
 
+// Posiciones de las unidades en el mapa (solo dibujo: Union Find no usa coordenadas).
+// El CG va al centro y las demas se sortean al azar. Se sortean de nuevo solo al abrir
+// la pagina, al cargar el ejemplo o al cambiar la cantidad de unidades.
+var posicionesUnidades = [];
+
+function sortear_posiciones(cantidad){
+    posicionesUnidades = [{ x: 500, y: 350 }];
+    for(var unidad = 1; unidad < cantidad; unidad++){
+        var punto, intentos = 0;
+        do {
+            punto = { x: Math.round(70 + Math.random() * 860), y: Math.round(75 + Math.random() * 545) };
+            intentos++;
+        } while(muy_cerca_de_otra(punto) && intentos < 500);
+        posicionesUnidades.push(punto);
+    }
+}
+
+// Deja espacio para el simbolo y el texto de cada unidad, para que no se encimen
+function muy_cerca_de_otra(punto){
+    for(var i = 0; i < posicionesUnidades.length; i++){
+        var otra = posicionesUnidades[i];
+        if(Math.abs(punto.x - otra.x) < 120 && Math.abs(punto.y - otra.y) < 100) return true;
+    }
+    return false;
+}
+
 function posicion_unidad(unidad, cantidad){
-    if(unidad === 0) return { x: 500, y: 350 };
-    var angulo = -Math.PI / 2 + (unidad - 1) * 2 * Math.PI / (cantidad - 1);
-    var escala = unidad % 2 === 0 ? 0.8 : 1;
-    return { x: 500 + Math.cos(angulo) * 380 * escala, y: 350 + Math.sin(angulo) * 270 * escala };
+    if(posicionesUnidades.length !== cantidad) sortear_posiciones(cantidad);
+    return posicionesUnidades[unidad];
 }
 
 function dibujar_mapa(estado){
@@ -449,6 +473,7 @@ document.getElementById("boton-ejemplo").addEventListener("click", function(){
     campoUnidades.value = EJEMPLO_UNIDADES;
     campoEnlaces.value = EJEMPLO_ENLACES;
     unidadSeleccionada = -1;
+    posicionesUnidades = []; // Al cargar el ejemplo, las unidades cambian de lugar
     volver_a_edicion();
 });
 document.getElementById("boton-limpiar").addEventListener("click", function(){
